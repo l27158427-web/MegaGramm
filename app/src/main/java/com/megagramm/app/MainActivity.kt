@@ -8,6 +8,7 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.app.Activity
+import android.os.Bundle
 
 class MainActivity : Activity() {
     private lateinit var webView: WebView
