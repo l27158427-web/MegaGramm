@@ -171,11 +171,11 @@ body{background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,-apple-system,
   <form class="card" id="regForm" novalidate>
     <div class="seg" id="tabs" style="margin-bottom:16px"><button type="button" data-m="reg" class="on">Регистрация</button><button type="button" data-m="in">Вход</button></div>
     <h1 id="regT">Регистрация</h1>
-    <p class="hint" id="regHint">Укажите email и придумайте username — по нему вас смогут найти другие.</p>
-    <label for="email">Электронная почта</label>
-    <div class="fld" id="emailF"><input id="email" type="email" inputmode="email" autocomplete="email" placeholder="name@example.com" autocapitalize="none" spellcheck="false" required></div>
-    <div class="err" id="emailErr" role="alert"></div>
-    <p class="hint" style="margin-top:8px">Это локальная версия: для реального подтверждения email потребуется подключить Supabase или другой сервер авторизации.</p>
+    <p class="hint" id="regHint">Укажите номер телефона и придумайте username — по нему вас смогут найти другие.</p>
+    <label for="phone">Номер телефона</label>
+    <div class="fld" id="phoneF"><input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+4915123456789" maxlength="16" required></div>
+    <div class="err" id="phoneErr" role="alert"></div>
+    <p class="hint" style="margin-top:8px">Вход выполняется по SMS-коду. Для работы подключите настройки Supabase в файле приложения.</p>
     <div id="pwBox" hidden><label for="pw">Пароль</label><div class="fld"><input id="pw" type="password" autocomplete="current-password"></div><div class="err" id="pwErr" role="alert">&nbsp;</div><button type="button" id="forgot" style="border:0;background:none;color:var(--acc);font:inherit;font-size:13px;cursor:pointer;padding:0">Забыли пароль?</button></div>
     <div id="nickBox"><label for="nick">Username</label>
     <div class="fld at" id="nickF"><span class="pre">@</span><input id="nick" autocomplete="username" maxlength="20" placeholder="username" autocapitalize="none" spellcheck="false"></div>
@@ -216,19 +216,16 @@ function open(id){
 }
 function send(){
   var t=$("inp").value.trim();if(!t||!cur)return;
+  if(window.MG_ONLINE){sendOnlineMessage(t);return;}
   var c=chats.filter(function(x){return x.id===cur})[0],id=cur;
   c.m.push(["me",t,now()]);$("inp").value="";drawChat();drawList();
   if(!S.auto)return;
   $("hst").innerHTML='<span class="typing">печатает…</span>';
-  setTimeout(function(){
-    var rp=c.r[Math.floor(Math.random()*c.r.length)];if(c.g)rp=c.g[Math.floor(Math.random()*c.g.length)]+": "+rp;
-    c.m.push(["th",rp,now()]);
-    if(cur===id)drawChat();else{c.u++}
-    drawList();
-  },1100);
+  setTimeout(function(){var rp=c.r[Math.floor(Math.random()*c.r.length)];c.m.push(["th",rp,now()]);if(cur===id)drawChat();else{c.u++}drawList();},1100);
 }
-$("list").addEventListener("click",function(e){var r=e.target.closest(".row");if(r)open(+r.dataset.id)});
-$("list").addEventListener("keydown",function(e){if(e.key==="Enter"){var r=e.target.closest(".row");if(r)open(+r.dataset.id)}});
+
+$("list").addEventListener("click",function(e){var r=e.target.closest(".row");if(r)open(MG_ONLINE?r.dataset.id:+r.dataset.id)});
+$("list").addEventListener("keydown",function(e){if(e.key==="Enter"){var r=e.target.closest(".row");if(r)open(MG_ONLINE?r.dataset.id:+r.dataset.id)}});
 $("go").addEventListener("click",send);
 $("inp").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();send()}});
 $("q").addEventListener("input",drawList);
@@ -237,57 +234,28 @@ $("theme").addEventListener("click",function(){
   var r=document.documentElement,dark=getComputedStyle(r).getPropertyValue("--bg").trim()==="#17212b";
   S.theme=dark?"light":"dark";r.setAttribute("data-theme",S.theme);saveState();
 });
-/* ---- регистрация по email ---- */
+/* ---- регистрация по номеру телефона ---- */
 var KEY="msgr_profile",profile=null,taken=["admin","support","telegram","mama","alexey"];
 function loadProfile(){try{var s=localStorage.getItem(KEY);return s?JSON.parse(s):null}catch(e){return null}}
 function saveProfile(p){try{localStorage.setItem(KEY,JSON.stringify(p))}catch(e){}}
 function clearProfile(){try{localStorage.removeItem(KEY)}catch(e){}}
-function emailOk(v){return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)}
+function phoneOk(v){return /^\+[1-9]\d{7,14}$/.test(v) && !v.startsWith("+888")}
 function setErr(f,e,msg){$(f).classList.toggle("bad",!!msg);$(e).textContent=msg||"\u00a0"}
 function showProfile(){
   if(profile){
     $("reg").hidden=true;$("wel").hidden=true;
     $("meAv").textContent=profile.nick.slice(0,2).toUpperCase();
-    $("meNick").textContent="@"+profile.nick;$("mePh").textContent=profile.email;
+    $("meNick").textContent="@"+profile.nick;$("mePh").textContent=profile.phone;
   }else{
     $("reg").hidden=true;$("wel").hidden=false;closeMenu();
   }
 }
-$("email").addEventListener("input",function(){setErr("emailF","emailErr","")});
+$("phone").addEventListener("input",function(){setErr("phoneF","phoneErr","")});
 $("nick").addEventListener("input",function(){setErr("nickF","nickErr","")});
-$("regForm").addEventListener("submit",function(e){
-  e.preventDefault();
-  var em=$("email").value.trim().toLowerCase();
-  if(mode==="in"){
-    if(!emailOk(em)){setErr("emailF","emailErr","Введите корректный email");$("email").focus();return}
-    var ac=findEmail(em);
-    if(!ac){setErr("emailF","emailErr","Аккаунт с таким email не найден. Сначала зарегистрируйтесь");return}
-    var pv=$("pw").value;
-    if(ac.ph){
-      if(!pv){$("pwBox").hidden=false;pe("pwErr","Введите пароль");$("pw").focus();return}
-      hashPw(pv,ac.email).then(function(h){
-        if(h!==ac.ph){pe("pwErr","Неверный пароль");return}
-        profile={email:ac.email,nick:ac.nick};saveProfile(profile);showProfile();
-      });
-    }else{
-      profile={email:ac.email,nick:ac.nick};saveProfile(profile);showProfile();
-    }
-    return;
-  }
-  var nk=$("nick").value.trim().replace(/^@/,""),ok=true;
-  if(!emailOk(em)){setErr("emailF","emailErr","Введите корректный email");ok=false}
-  if(!/^[A-Za-z][A-Za-z0-9_]{2,19}$/.test(nk)){setErr("nickF","nickErr","От 3 до 20 символов: латиница, цифры и _, первая — буква");ok=false}
-  else if(taken.indexOf(nk.toLowerCase())>=0){setErr("nickF","nickErr","Этот username уже занят, попробуйте другой");ok=false}
-  var accs=loadAcc();
-  if(accs.some(function(a){return a.email===em})){setErr("emailF","emailErr","Этот email уже зарегистрирован. Перейдите на вкладку «Вход»");ok=false}
-  if(accs.some(function(a){return a.nick.toLowerCase()===nk.toLowerCase()})){setErr("nickF","nickErr","Этот username уже занят, попробуйте другой");ok=false}
-  if(!ok){($("emailF").classList.contains("bad")?$("email"):$("nick")).focus();return}
-  profile={email:em,nick:nk};accs.push({email:em,nick:nk});saveAcc(accs);saveProfile(profile);showProfile();
-});
 $("out").addEventListener("click",function(){
   clearProfile();profile=null;cur=null;
-  $("email").value="";$("nick").value="";$("pw").value="";
-  setErr("emailF","emailErr","");setErr("nickF","nickErr","");
+  $("phone").value="";$("nick").value="";$("pw").value="";
+  setErr("phoneF","phoneErr","");setErr("nickF","nickErr","");
   $("app").classList.remove("chat");$("head").hidden=true;$("form").hidden=true;
   $("msgs").innerHTML='<div class="empty">Выберите, кому написать</div>';
   drawList();showProfile();
@@ -325,10 +293,10 @@ function rowC(c){return '<div class="cr"><button type="button" class="drow" data
 function seg(a,vals,cu){return '<div class="seg">'+vals.map(function(v){return '<button type="button" data-a="'+a+'" data-v="'+v[0]+'" class="'+(v[0]==cu?"on":"")+'">'+v[1]+'</button>'}).join("")+'</div>'}
 function showPanel(k){
   var T={u:"Мой профиль",w:"Кошелёк",g:"Создать группу",c:"Контакты",p:"Звонки",s:"Настройки",k:"Конфиденциальность",i:"Пригласить друзей",h:"Возможности"},b="",cs=contacts();
-  if(k==="u")b='<div class="pc"><div class="av big" style="background:var(--acc)">'+esc(profile.nick.slice(0,2).toUpperCase())+'</div></div><label for="pu">Username</label><div class="fld at"><span class="pre">@</span><input id="pu" maxlength="20" value="'+esc(profile.nick)+'" autocapitalize="none" spellcheck="false"></div><div class="err" id="pue">&nbsp;</div><label>Email</label><div class="ro">'+esc(profile.email)+'</div><button type="button" class="btn" data-a="saveu">Сохранить</button>';
+  if(k==="u")b='<div class="pc"><div class="av big" style="background:var(--acc)">'+esc(profile.nick.slice(0,2).toUpperCase())+'</div></div><label for="pu">Username</label><div class="fld at"><span class="pre">@</span><input id="pu" maxlength="20" value="'+esc(profile.nick)+'" autocapitalize="none" spellcheck="false"></div><div class="err" id="pue">&nbsp;</div><label>Телефон</label><div class="ro">'+esc(profile.phone)+'</div><button type="button" class="btn" data-a="saveu">Сохранить</button>';
   else if(k==="w")b='<div class="pc"><div class="bal">'+W.bal.toLocaleString("ru-RU")+' ₽</div><div class="sub">Баланс (демо)</div></div><label>Пополнить</label>'+seg("top",[[100,"+100 ₽"],[500,"+500 ₽"],[1000,"+1000 ₽"]],0)+'<label>История</label>'+(W.h.length?W.h.map(function(x){return '<div class="li"><span>'+x[0]+'</span><span>+'+x[1]+' ₽ · '+x[2]+'</span></div>'}).join(""):'<div class="sub">Операций пока нет</div>');
   else if(k==="g")b='<label for="gn">Название группы</label><div class="fld"><input id="gn" maxlength="30" placeholder="Например, Друзья"></div><label>Участники</label>'+(cs.length?cs.map(function(c){return '<label class="mm"><input type="checkbox" class="mem" value="'+c.id+'"><div class="av sm" style="background:'+c.c+'">'+esc(c.n[0])+'</div>'+esc(c.n)+'</label>'}).join(""):'<div class="sub">Сначала добавьте контакты</div>')+'<div class="err" id="ge">&nbsp;</div><button type="button" class="btn" data-a="mkg">Создать</button>';
-  else if(k==="c")b=cs.map(rowC).join("")+'<label for="nc">Добавить контакт</label><div class="fld"><input id="nc" maxlength="24" placeholder="Имя или @username"></div><div class="err" id="nce">&nbsp;</div><button type="button" class="btn" data-a="addc">Добавить</button>';
+  else if(k==="c")b='<label for="userSearch">Найти пользователя по @username</label><div class="fld"><input id="userSearch" maxlength="24" placeholder="Например, @alex"></div><button type="button" class="btn" data-a="searchusers">Найти</button><div class="err" id="userSearchErr">&nbsp;</div><div id="userResults"></div><div class="dsep"></div><b>Ваши чаты</b>'+cs.map(rowC).join("");
   else if(k==="p")b=(CALLS.length?CALLS.map(function(x){return '<div class="li"><span>'+esc(x[0])+'</span><span>'+x[3]+' · '+x[1]+(x[2]?' · '+x[2]:'')+'</span></div>'}).join(""):'<div class="sub" style="padding-top:12px">Звонков пока нет</div>')+'<label>Позвонить</label>'+cs.map(rowC).join("");
   else if(k==="k")b=privHtml();
   else if(k==="s")b='<label>Тема</label>'+seg("th",[["system","Как в системе"],["light","Светлая"],["dark","Тёмная"]],S.theme)+'<label>Размер текста</label>'+seg("fs",[[13,"Мелкий"],[15,"Обычный"],[18,"Крупный"]],S.fs)+'<button type="button" class="drow" data-a="auto" style="padding-left:0;padding-right:0;margin-top:10px">Автоответы собеседников<span class="sw'+(S.auto?' on':'')+'"></span></button>';
@@ -354,15 +322,23 @@ function copyLink(){
 }
 $("pnl").addEventListener("click",function(e){if(e.target===this)closePanel()});
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!$("pnl").hidden)closePanel()});
-$("pbox").addEventListener("click",function(e){
+$("pbox").addEventListener("click",async function(e){
   var b=e.target.closest("[data-a],[data-x]");if(!b)return;
   if(b.dataset.x){closePanel();return}
-  var a=b.dataset.a,v=b.dataset.v,id=+b.dataset.id;
+  var a=b.dataset.a,v=b.dataset.v,id=MG_ONLINE?b.dataset.id:+b.dataset.id;
+  if(a==="searchusers"){searchOnlineUsers();return}
+  if(a==="openonline"){startOnlineChat(b.dataset.uid);return}
   if(a==="saveu"){
     var nk=$("pu").value.trim().replace(/^@/,"");
+    if(MG_ONLINE){
+      if(!/^[A-Za-z][A-Za-z0-9_]{2,19}$/.test(nk)){pe("pue","От 3 до 20 символов: латиница, цифры и _, первая — буква");return;}
+      var updProfile=await MG_CLIENT.from("profiles").update({username:nk}).eq("id",MG_USER.id);
+      if(updProfile.error){pe("pue",mgErr(updProfile.error));return;}
+      profile.nick=nk;saveProfile(profile);showProfile();showPanel("u");toast("Username сохранён");return;
+    }
     if(!/^[A-Za-z][A-Za-z0-9_]{2,19}$/.test(nk)){pe("pue","От 3 до 20 символов: латиница, цифры и _, первая — буква");return}
     if(nk.toLowerCase()!==profile.nick.toLowerCase()&&(taken.indexOf(nk.toLowerCase())>=0||loadAcc().some(function(a){return a.nick.toLowerCase()===nk.toLowerCase()}))){pe("pue","Этот username уже занят");return}
-    var al=loadAcc();al.forEach(function(a){if(a.email===profile.email)a.nick=nk});saveAcc(al);
+    var al=loadAcc();al.forEach(function(a){if(a.phone===profile.phone)a.nick=nk});saveAcc(al);
     profile.nick=nk;saveProfile(profile);showProfile();showPanel("u");toast("Username сохранён");
   }else if(a==="top"){W.bal+=+v;W.h.unshift(["Пополнение",+v,now()]);saveState();showPanel("w")}
   else if(a==="mkg"){
@@ -383,14 +359,14 @@ $("pbox").addEventListener("click",function(e){
   else if(a==="call")startCall(id);
   else if(a==="endcall"){endCall();showPanel("p")}
   else if(a==="pwset"||a==="pwoff"){
-    var pal=loadAcc(),pme=pal.filter(function(x){return x.email===profile.email})[0];
+    var pal=loadAcc(),pme=pal.filter(function(x){return x.phone===profile.phone})[0];
     var pcp=$("pw0")?$("pw0").value:"",pn1=$("pw1").value,pn2=$("pw2").value;
-    (pme.ph?hashPw(pcp,pme.email).then(function(h){return h===pme.ph}):Promise.resolve(true)).then(function(okc){
+    (pme.ph?hashPw(pcp,pme.phone).then(function(h){return h===pme.ph}):Promise.resolve(true)).then(function(okc){
       if(!okc){pe("pwe","Неверный текущий пароль");return}
       if(a==="pwoff"){delete pme.ph;saveAcc(pal);showPanel("k");toast("Пароль отключён");return}
       if(pn1.length<4){pe("pwe","Пароль — минимум 4 символа");return}
       if(pn1!==pn2){pe("pwe","Пароли не совпадают");return}
-      hashPw(pn1,pme.email).then(function(h){pme.ph=h;saveAcc(pal);showPanel("k");toast("Пароль сохранён")});
+      hashPw(pn1,pme.phone).then(function(h){pme.ph=h;saveAcc(pal);showPanel("k");toast("Пароль сохранён")});
     });
   }
   else if(a==="th"){S.theme=v;applySettings();saveState();showPanel("s")}
@@ -405,34 +381,159 @@ function hashPw(p,s){
 }
 function pwF(id,l,ac){return '<label for="'+id+'">'+l+'</label><div class="fld"><input id="'+id+'" type="password" autocomplete="'+ac+'"></div>'}
 function privHtml(){
-  var me=findEmail(profile.email),on=me&&me.ph;
+  var me=findPhone(profile.phone),on=me&&me.ph;
   return '<div class="pc"><div class="bal" style="font-size:20px">🔒 '+(on?'Пароль включён':'Пароль не установлен')+'</div><div class="sub">'+(on?'Он запрашивается при входе в аккаунт.':'Защитите аккаунт: пароль будет нужен при входе.')+'</div></div>'+(on?pwF("pw0","Текущий пароль","current-password"):"")+pwF("pw1",on?"Новый пароль":"Пароль","new-password")+pwF("pw2","Повторите пароль","new-password")+'<div class="err" id="pwe">&nbsp;</div><button type="button" class="btn" data-a="pwset">'+(on?'Изменить пароль':'Установить пароль')+'</button>'+(on?'<button type="button" class="btn" data-a="pwoff" style="background:var(--hover);color:#e5484d">Отключить пароль</button>':'');
 }
 var mode="reg",ACC="msgr_accounts";
 function loadAcc(){try{return JSON.parse(localStorage.getItem(ACC))||[]}catch(e){return[]}}
 function saveAcc(a){try{localStorage.setItem(ACC,JSON.stringify(a))}catch(e){}}
-function findEmail(v){return loadAcc().filter(function(a){return a.email===v})[0]}
+function findPhone(v){return loadAcc().filter(function(a){return a.phone===v})[0]}
 function setMode(m){
-  mode=m;var r=m==="reg";
+  mode=m;var r=m==="reg";if(window.MG_OTP_SENT){window.MG_OTP_SENT=false;var ob=$("otpBox");if(ob)ob.hidden=true;var oi=$("otp");if(oi)oi.value="";}
   $("regT").textContent=r?"Регистрация":"Вход";
-  $("regHint").textContent=r?"Укажите email и придумайте username — по нему вас смогут найти другие.":"Введите email, на который зарегистрирован аккаунт.";
+  $("regHint").textContent=r?"Укажите номер телефона и придумайте username — по нему вас смогут найти другие.":"Введите номер телефона, на который зарегистрирован аккаунт.";
   $("pwBox").hidden=true;$("pw").value="";pe("pwErr","");$("nickBox").hidden=!r;$("subBtn").textContent=r?"Зарегистрироваться":"Войти";
   Array.prototype.forEach.call(document.querySelectorAll("#tabs button"),function(b){b.classList.toggle("on",b.dataset.m===m)});
-  setErr("emailF","emailErr","");setErr("nickF","nickErr","");
+  setErr("phoneF","phoneErr","");setErr("nickF","nickErr","");
   $("wel").hidden=true;$("reg").hidden=false;
 }
-$("goReg").addEventListener("click",function(){setMode("reg");$("email").focus()});
-$("goIn").addEventListener("click",function(){setMode("in");$("email").focus()});
-$("tabs").addEventListener("click",function(e){var b=e.target.closest("button");if(b){setMode(b.dataset.m);$("email").focus()}});
+$("goReg").addEventListener("click",function(){setMode("reg");$("phone").focus()});
+$("goIn").addEventListener("click",function(){setMode("in");$("phone").focus()});
+$("tabs").addEventListener("click",function(e){var b=e.target.closest("button");if(b){setMode(b.dataset.m);$("phone").focus()}});
 $("outBtn").addEventListener("click",function(){$("out").click()});
-$("forgot").addEventListener("click",function(){pe("pwErr","Восстановление пароля по email будет доступно после подключения сервера авторизации.");});
+$("forgot").addEventListener("click",function(){pe("pwErr","Восстановление пароля по SMS станет доступно после подключения сервера авторизации.");});
 $("fab").addEventListener("click",function(){showPanel("c");$("nc").focus()});
 loadState();loadChats();applySettings();
 buildMenu();
 profile=loadProfile();
-if(profile&&!findEmail(profile.email)){var al0=loadAcc();al0.push({email:profile.email,nick:profile.nick});saveAcc(al0)}
+if(profile&&!findPhone(profile.phone)){var al0=loadAcc();al0.push({phone:profile.phone,nick:profile.nick});saveAcc(al0)}
 showProfile();
 drawList();
 </script>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+/* MegaGramm online layer: configure these two public project values before use. */
+var MG_SUPABASE_URL="https://pjfjpscpfukvyqayfpfb.supabase.co";
+var MG_SUPABASE_ANON_KEY="sb_publishable_oZ49Qu7OOXQtYpifM0Bgpg_30F9Gi9C";
+var MG_ONLINE=false, MG_CLIENT=null, MG_USER=null, MG_SUB=null, MG_OTP_SENT=false;
+var MG_PENDING_PHONE="", MG_PENDING_NICK="";
+function mgConfigured(){return MG_SUPABASE_URL.indexOf("https://")===0 && MG_SUPABASE_ANON_KEY.indexOf("PASTE_")!==0}
+function mgErr(e){return (e&&e.message)||"Не удалось выполнить запрос. Проверьте подключение и настройки сервера."}
+function mgSetProfile(u,pr){profile={id:u.id,phone:u.phone||MG_PENDING_PHONE,nick:(pr&&pr.username)||(u.user_metadata&&u.user_metadata.username)||"user"};saveProfile(profile);}
+async function mgInit(){
+  if(!mgConfigured()||!window.supabase){
+    MG_ONLINE=false;profile=null;clearProfile();showProfile();
+    return;
+  }
+  MG_CLIENT=window.supabase.createClient(MG_SUPABASE_URL,MG_SUPABASE_ANON_KEY);
+  var res=await MG_CLIENT.auth.getSession();
+  if(res.error){toast(mgErr(res.error));return;}
+  if(res.data.session){await mgEnter(res.data.session.user);}
+  else {profile=null;showProfile();}
+}
+async function mgEnter(u){
+  MG_USER=u;MG_ONLINE=true;
+  var q=await MG_CLIENT.from("profiles").select("id,username").eq("id",u.id).maybeSingle();
+  if(q.error){toast(mgErr(q.error));return;}
+  if(!q.data){var fallback=(u.user_metadata&&u.user_metadata.username)||("user"+u.id.slice(0,7));var ins=await MG_CLIENT.from("profiles").upsert({id:u.id,username:fallback},{onConflict:"id"}).select("id,username").single();if(ins.error){toast(mgErr(ins.error));return;}q=ins;}
+  mgSetProfile(u,q.data);showProfile();
+  await mgLoadChats();
+  mgSubscribe(null);
+  MG_CLIENT.auth.onAuthStateChange(function(ev,session){if(ev==="SIGNED_OUT"){MG_ONLINE=false;MG_USER=null;profile=null;chats=[];showProfile();drawList();} });
+}
+async function mgLoadChats(){
+  if(!MG_ONLINE)return;
+  var mem=await MG_CLIENT.from("conversation_members").select("conversation_id").eq("user_id",MG_USER.id);
+  if(mem.error){toast(mgErr(mem.error));return;}
+  var ids=(mem.data||[]).map(function(x){return x.conversation_id;});
+  if(!ids.length){chats=[];cur=null;drawList();$("head").hidden=true;$("form").hidden=true;return;}
+  var rows=await MG_CLIENT.from("conversation_members").select("conversation_id,user_id").in("conversation_id",ids);
+  if(rows.error){toast(mgErr(rows.error));return;}
+  var peerIds=(rows.data||[]).filter(function(r){return r.user_id!==MG_USER.id;}).map(function(r){return r.user_id;});
+  var profs=peerIds.length?await MG_CLIENT.from("profiles").select("id,username").in("id",peerIds):{data:[],error:null};
+  if(profs.error){toast(mgErr(profs.error));return;}
+  var pmap={};(profs.data||[]).forEach(function(p){pmap[p.id]=p;});
+  var map={};(rows.data||[]).forEach(function(r){if(r.user_id!==MG_USER.id){var pr=pmap[r.user_id]||{};map[r.conversation_id]={id:r.conversation_id,n:pr.username?"@"+pr.username:"Пользователь",c:COL[Math.abs(String(r.user_id).charCodeAt(0))%COL.length],k:1,m:[],u:0,peer_id:r.user_id};}});
+  var built=[];
+  for(var i=0;i<ids.length;i++){
+    var c=map[ids[i]];if(!c)continue;
+    var last=await MG_CLIENT.from("messages").select("id,body,sender_id,created_at").eq("conversation_id",ids[i]).order("created_at",{ascending:true}).limit(100);
+    if(last.error){toast(mgErr(last.error));continue;}
+    c.m=(last.data||[]).map(function(m){return [m.sender_id===MG_USER.id?"me":"th",m.body,new Date(m.created_at).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})];});
+    if(!c.m.length)c.m=[["th","Начните переписку",now()]];
+    c.r=[];built.push(c);
+  }
+  chats=built;drawList();
+  if(cur&&chatById(cur))drawChat();
+}
+async function searchOnlineUsers(){
+  var term=$("userSearch").value.trim().replace(/^@/,"");
+  pe("userSearchErr","");$("userResults").innerHTML="";
+  if(!/^[A-Za-z][A-Za-z0-9_]{2,19}$/.test(term)){pe("userSearchErr","Введите username: от 3 до 20 символов.");return;}
+  var q=await MG_CLIENT.from("profiles").select("id,username").ilike("username",term).limit(10);
+  if(q.error){pe("userSearchErr",mgErr(q.error));return;}
+  var found=(q.data||[]).filter(function(x){return x.id!==MG_USER.id;});
+  $("userResults").innerHTML=found.length?found.map(function(x){return '<div class="li"><span>@'+esc(x.username)+'</span><button class="btn" style="width:auto;margin:0;padding:7px 12px" data-a="openonline" data-uid="'+x.id+'">Написать</button></div>';}).join(""):'<div class="sub" style="padding:10px 0">Пользователь не найден</div>';
+}
+async function startOnlineChat(uid){
+  if(!uid||uid===MG_USER.id)return;
+  var q=await MG_CLIENT.rpc("create_or_get_dm",{target_user:uid});
+  if(q.error){toast(mgErr(q.error));return;}
+  closePanel();await mgLoadChats();open(q.data);
+}
+async function sendOnlineMessage(body){
+  var c=chatById(cur);if(!c)return;
+  $("inp").value="";
+  var q=await MG_CLIENT.from("messages").insert({conversation_id:c.id,sender_id:MG_USER.id,body:body}).select("id,body,sender_id,created_at").single();
+  if(q.error){toast(mgErr(q.error));$("inp").value=body;return;}
+  c.m.push(["me",body,new Date(q.data.created_at).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})]);drawChat();drawList();
+}
+function mgSubscribe(id){
+  if(MG_SUB){MG_CLIENT.removeChannel(MG_SUB);MG_SUB=null;}
+  MG_SUB=MG_CLIENT.channel("mg-inbox-"+MG_USER.id).on("postgres_changes",{event:"INSERT",schema:"public",table:"messages"},async function(payload){
+    var m=payload.new;if(m.sender_id===MG_USER.id)return;
+    var c=chatById(m.conversation_id);
+    if(c){c.m.push(["th",m.body,new Date(m.created_at).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})]);if(cur===m.conversation_id)drawChat();else c.u++;drawList();}
+    else {await mgLoadChats();}
+  }).subscribe();
+}
+
+/* Replace list and chat rendering with server-backed conversations. */
+drawList=function(){
+  var f=$("q").value.toLowerCase(),h="";
+  chats.forEach(function(c){if(f&&c.n.toLowerCase().indexOf(f)<0)return;var l=c.m[c.m.length-1]||["th","Нет сообщений",""];h+='<div class="row'+(cur===c.id?" on":"")+'" data-id="'+c.id+'" tabindex="0"><div class="av" style="background:'+c.c+'">'+esc(c.n[0])+'</div><div class="mid"><div class="nm">'+esc(c.n)+'</div><div class="sub">'+(l[0]==="me"?"Вы: ":"")+esc(l[1])+'</div></div><div class="meta"><div class="tm">'+l[2]+'</div>'+(c.u?'<span class="bd">'+c.u+'</span>':"")+'</div></div>';});
+  $("list").innerHTML=h||'<div class="sub" style="padding:20px;text-align:center">Пока нет чатов. Откройте меню → Контакты и найдите пользователя по @username.</div>';
+};
+drawChat=function(){var c=chatById(cur);if(!c)return;$("head").hidden=false;$("form").hidden=false;$("hav").textContent=c.n[0];$("hav").style.background=c.c;$("hnm").textContent=c.n;$("hst").textContent="онлайн-чат";$("msgs").innerHTML=c.m.map(function(m){return '<div class="b '+m[0]+'">'+esc(m[1])+'<small>'+m[2]+(m[0]==="me"?" ✓✓":"")+'</small></div>';}).join("");var e=$("msgs");e.scrollTop=e.scrollHeight;};
+open=function(id){cur=id;var c=chatById(id);if(!c)return;c.u=0;$("app").classList.add("chat");drawList();drawChat();mgSubscribe(id);$("inp").focus();};
+/* OTP flow replaces local phone-only demo auth. */
+$("regForm").addEventListener("submit",async function(e){
+  e.preventDefault();e.stopImmediatePropagation();
+  if(!MG_CLIENT){pe("phoneErr","Сначала настройте Supabase URL и публичный ключ в HTML-файле.");return;}
+  var phone=$("phone").value.trim();
+  if(!phoneOk(phone)){setErr("phoneF","phoneErr","Введите номер в международном формате. Номера +888 запрещены.");return;}
+  if(!MG_OTP_SENT){
+    var nick=$("nick").value.trim().replace(/^@/,"");
+    if(mode==="reg"&&!/^[A-Za-z][A-Za-z0-9_]{2,19}$/.test(nick)){setErr("nickF","nickErr","Username: 3–20 символов, латиница, цифры и _.");return;}
+    MG_PENDING_PHONE=phone;MG_PENDING_NICK=nick;
+    var sent=await MG_CLIENT.auth.signInWithOtp({phone:phone,options:{shouldCreateUser:mode==="reg",data:mode==="reg"?{username:nick}:{}}});
+    if(sent.error){pe("phoneErr",mgErr(sent.error));return;}
+    MG_OTP_SENT=true;$("otpBox").hidden=false;$("otp").focus();$("subBtn").textContent="Подтвердить код";pe("phoneErr","SMS-код отправлен. Проверьте сообщения.");return;
+  }
+  var token=$("otp").value.trim();if(!/^\d{6}$/.test(token)){pe("otpErr","Введите шестизначный код из SMS.");return;}
+  var verified=await MG_CLIENT.auth.verifyOtp({phone:MG_PENDING_PHONE,token:token,type:"sms"});
+  if(verified.error){pe("otpErr",mgErr(verified.error));return;}
+  if(mode==="reg"&&MG_PENDING_NICK){var upd=await MG_CLIENT.from("profiles").upsert({id:verified.data.user.id,username:MG_PENDING_NICK},{onConflict:"id"});if(upd.error){pe("otpErr",mgErr(upd.error));return;}}
+  MG_OTP_SENT=false;$("otpBox").hidden=true;$("otp").value="";await mgEnter(verified.data.user);
+},true);
+$("out").addEventListener("click",async function(e){if(MG_CLIENT&&MG_ONLINE){e.stopImmediatePropagation();await MG_CLIENT.auth.signOut();if(MG_SUB)MG_CLIENT.removeChannel(MG_SUB);MG_ONLINE=false;MG_USER=null;profile=null;chats=[];cur=null;showProfile();drawList();}} ,true);
+/* Login form: add OTP control without exposing phone numbers to other users. */
+var otp=document.createElement("div");otp.id="otpBox";otp.hidden=true;otp.innerHTML='<label for="otp">Код из SMS</label><div class="fld"><input id="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456"></div><div class="err" id="otpErr">&nbsp;</div>';
+$("pwBox").insertAdjacentElement("afterend",otp);
+/* Remove demo accounts and sample conversations once a real session is authenticated. */
+mgInit().catch(function(e){toast(mgErr(e));});
+</script>
+
 </body>
 </html>
