@@ -1,0 +1,47 @@
+{
+  "name": "megagram-desktop",
+  "version": "1.0.0",
+  "private": true,
+  "description": "MegaGramm desktop application",
+  "author": "MegaGramm",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/l27158427-web/MegaGramm.git"
+  },
+  "main": "desktop/main.cjs",
+  "scripts": {
+    "desktop:start": "electron .",
+    "desktop:build:win": "electron-builder --win nsis --x64"
+  },
+  "devDependencies": {
+    "electron": "45.7.0",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "com.megagramm.desktop",
+    "productName": "MegaGramm",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "desktop/**/*",
+      "app/src/main/assets/index.html",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": ["x64"]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    }
+  }
+}
