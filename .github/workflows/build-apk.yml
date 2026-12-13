@@ -27,8 +27,6 @@ jobs:
           cache: 'npm'
       - name: Install Capacitor dependencies
         run: npm ci
-      - name: Sync Android project
-        run: npx cap sync android
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
         with:
