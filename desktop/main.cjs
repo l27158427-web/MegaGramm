@@ -42,7 +42,7 @@ function createWindow() {
   });
 
   void window
-    .loadFile(path.join(__dirname, "../app/src/main/assets/index.html"))
+    .loadFile(path.join(__dirname, "../MegaGramm_Starter_Desktop.html"))
     .catch((error) => {
       console.error("Could not load MegaGramm:", error);
       app.quit();
