@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<title>MegaGramm V 0.4</title>
+<title>MegaGramm Admin</title>
 <meta name="claude:search" content="MegaGramm — мессенджер в стиле Telegram: список чатов слева, переписка справа, отправка сообщений, поиск по чатам и автоответы собеседников. Приветственный экран, регистрация и вход в аккаунт по номеру (с паролем, если он включён) телефона любой страны или анонимному номеру +888 и по нику при первом входе, боковое меню профиля как в Telegram с рабочими разделами: профиль, кошёлёк, группы, контакты, звонки, настройки, приглашение друзей, выход из аккаунта. Светлая и тёмная тема, работает на телефоне и компьютере.">
 <meta name="application-name" content="MegaGramm V 0.4"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
@@ -143,8 +143,51 @@ body{background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,-apple-system,
 .app.chat .main{display:flex}
 .back{display:block}
 }
+
+/* MegaGramm Gifts Showcase — V0.5 visual refresh */
+.gift-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0 4px}
+.gift-card{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-width:0;min-height:118px;padding:12px 6px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(150deg,var(--hover),rgba(120,140,170,.08));color:var(--tx);font:inherit;cursor:pointer;transition:transform .16s,border-color .16s,box-shadow .16s;overflow:hidden}
+.gift-card:active{transform:scale(.97)}.gift-card:hover{border-color:var(--acc);box-shadow:0 6px 20px rgba(0,0,0,.12)}
+.gift-card .gift-emoji{font-size:35px;line-height:1.15;filter:drop-shadow(0 3px 4px rgba(0,0,0,.16))}
+.gift-card .gift-name{font-size:12px;font-weight:750;text-align:center;line-height:1.2;overflow-wrap:anywhere}
+.gift-card .gift-price{font-size:11px;font-weight:800;color:var(--acc);white-space:nowrap}
+.gift-card .gift-rarity{position:absolute;top:6px;right:6px;font-size:8px;letter-spacing:.04em;text-transform:uppercase;opacity:.8}
+.gift-card.rare{background:linear-gradient(145deg,rgba(88,110,220,.16),var(--hover));border-color:rgba(110,130,240,.35)}
+.gift-card.epic{background:linear-gradient(145deg,rgba(166,88,220,.2),var(--hover));border-color:rgba(180,110,240,.42)}
+.gift-card.legendary{background:linear-gradient(145deg,rgba(235,166,45,.22),rgba(220,100,35,.08));border-color:rgba(230,165,55,.55);box-shadow:inset 0 0 18px rgba(240,180,60,.06)}
+.gift-section-title{display:flex;align-items:center;justify-content:space-between;margin:20px 2px 8px;font-size:13px;font-weight:800}
+.gift-section-title small{font-size:10px;font-weight:600;color:var(--mut)}
+.gift-balance{padding:14px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(120deg,rgba(255,195,70,.15),rgba(110,140,240,.1));text-align:center;margin:8px 0 12px}
+.gift-balance strong{font-size:28px;display:block}.gift-balance span{font-size:12px;color:var(--mut)}
+.gift-collection{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:12px}
+.gift-owned{display:flex;min-width:0;flex-direction:column;align-items:center;gap:4px;padding:11px 5px;border:1px solid var(--line);border-radius:14px;background:var(--hover);text-align:center}
+.gift-owned .gift-emoji{font-size:29px}.gift-owned b{font-size:11px;overflow-wrap:anywhere}.gift-owned small{font-size:10px;color:var(--mut)}
+.gift-empty{grid-column:1/-1;text-align:center;padding:24px 12px;border:1px dashed var(--line);border-radius:15px;color:var(--mut)}
+@media(max-width:360px){.gift-grid,.gift-collection{gap:6px}.gift-card{min-height:106px;padding:9px 3px}.gift-card .gift-emoji{font-size:30px}.gift-card .gift-name{font-size:11px}}
+
+
+.attach{flex:none;width:40px;height:40px;border:0;border-radius:50%;background:var(--hover);color:var(--acc);font-size:27px;line-height:1;cursor:pointer}
+.b .mg-media{display:block;max-width:min(100%,360px);max-height:320px;border-radius:12px;margin:4px 0;object-fit:contain}
+.b audio{display:block;max-width:100%;width:260px;margin:5px 0}
+.b video{display:block;max-width:100%;max-height:320px;border-radius:12px;margin:4px 0}
+.b .mg-file{display:inline-flex;align-items:center;gap:8px;padding:9px 11px;border-radius:10px;background:rgba(0,0,0,.08);color:inherit;text-decoration:none;overflow-wrap:anywhere}
+.b .mg-file:hover{text-decoration:underline}
+
+
+/* Animated MegaGramm gift showcase */
+.gift-card{position:relative;overflow:hidden;isolation:isolate;transition:transform .22s,box-shadow .22s}
+.gift-card:before{content:"";position:absolute;inset:-60%;z-index:-1;background:conic-gradient(from 0deg,transparent 0 25%,rgba(255,255,255,.42) 30%,transparent 36% 65%,rgba(255,255,255,.25) 70%,transparent 76%);animation:giftShimmer 5s linear infinite}
+.gift-card:hover{transform:translateY(-5px) scale(1.025);box-shadow:0 12px 30px rgba(80,150,255,.24)}
+.gift-emoji{display:inline-block;filter:drop-shadow(0 5px 8px rgba(0,0,0,.18));animation:giftFloat 2.8s ease-in-out infinite}
+.gift-card:nth-child(3n) .gift-emoji{animation-delay:.45s}.gift-card:nth-child(3n+1) .gift-emoji{animation-delay:.9s}
+.gift-card:active .gift-emoji{animation:giftPop .45s ease}
+.gift-owned .gift-emoji{animation:giftFloat 3s ease-in-out infinite}
+@keyframes giftFloat{0%,100%{transform:translateY(0) rotate(-3deg) scale(1)}50%{transform:translateY(-7px) rotate(4deg) scale(1.08)}}
+@keyframes giftShimmer{to{transform:rotate(360deg)}}
+@keyframes giftPop{0%{transform:scale(1)}45%{transform:scale(1.35) rotate(12deg)}100%{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.gift-card:before,.gift-emoji,.gift-owned .gift-emoji{animation:none}}
 </style>
-</head>
+<meta name="application-name" content="MegaGramm Main"><meta name="description" content="Основной мессенджер MegaGramm, отдельная сессия входа"><meta name="theme-color" content="#101827"></head>
 <body>
 <div class="app" id="app">
   <aside class="side">
@@ -163,6 +206,8 @@ body{background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,-apple-system,
     </div>
     <div class="msgs" id="msgs"><div class="empty">Выберите, кому написать</div></div>
     <form class="send" id="form" hidden onsubmit="return false">
+      <button class="attach" id="attachBtn" type="button" aria-label="Прикрепить фото или файл" title="Фото, видео, музыка или файл">＋</button>
+      <input id="fileInput" type="file" accept="image/*,video/*,audio/*,.pdf,.txt,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.zip,.rar,.7z" hidden>
       <input id="inp" placeholder="Написать сообщение…" autocomplete="off" aria-label="Сообщение">
       <button class="go" id="go" aria-label="Отправить">➤</button>
     </form>
@@ -268,24 +313,18 @@ body{background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,-apple-system,
   </form>
 </div>
 <script>
-var chats=[
-{id:1,n:"Мама",c:"#e17076",k:1,r:["Ты поел?","Позвони вечером","Целую!"],m:[["th","Привет, как дела?","09:12"]],u:1},
-{id:2,n:"Команда проекта",c:"#7bc862",r:["Принято","Сегодня созвон в 15:00","Скинь отчёт, пожалуйста"],m:[["th","Релиз перенесли на пятницу","10:40"]],u:2},
-{id:3,n:"Алексей",c:"#6ec9cb",k:1,r:["Ага","Давай завтра","Класс!"],m:[["me","Пойдём в субботу в кино?","вчера"],["th","Давай, во сколько?","вчера"]],u:0},
-{id:4,n:"Избранное",c:"#65aadd",r:["Заметка сохранена"],m:[["me","Идеи для приложения","пн"]],u:0}
-];
+var chats=[];
 var cur=null,$=function(i){return document.getElementById(i)};
 function now(){var d=new Date();return ("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2)}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]})}
 function drawList(){
-  saveChats();
   var f=$("q").value.toLowerCase(),h="";
   chats.forEach(function(c){
     if(f&&c.n.toLowerCase().indexOf(f)<0)return;
     var l=c.m[c.m.length-1];
     h+='<div class="row'+(cur===c.id?" on":"")+'" data-id="'+c.id+'" tabindex="0"><div class="av" style="background:'+c.c+'">'+c.n[0]+'</div><div class="mid"><div class="nm">'+esc(c.n)+'</div><div class="sub">'+(l[0]==="me"?"Вы: ":"")+esc(l[1])+'</div></div><div class="meta"><div class="tm">'+l[2]+'</div>'+(c.u?'<span class="bd">'+c.u+'</span>':"")+'</div></div>';
   });
-  $("list").innerHTML=h||'<div class="sub" style="padding:20px;text-align:center">Ничего не найдено</div>';
+  $("list").innerHTML=h||'<div class="sub" style="padding:20px;text-align:center">Войдите в MegaGramm, чтобы увидеть свои настоящие чаты.</div>';
 }
 function drawChat(){
   var c=chats.filter(function(x){return x.id===cur})[0];if(!c)return;
@@ -371,13 +410,14 @@ $("dmenu").addEventListener("click",function(e){
   var b=e.target.closest(".drow");if(!b)return;
   var k=b.dataset.k;closeMenu();
   if(k==="b")open(4);
+  else if(k==="admin")showAdminMobile("stars");
   else showPanel(k);
 });
 var S={theme:"aero",fs:15,auto:true,wallpaper:"",wallpaperDim:18,fontFamily:"system",fontStyle:"normal",fontWeight:"400",letterSpacing:0},W={bal:0,h:[]},CALLS=[],callT=0,callI=0,callSec=0,callC=null,callOn=false,COL=["#e17076","#7bc862","#6ec9cb","#65aadd","#a695e7","#ee7aae","#faa774"];
 function saveState(){try{localStorage.setItem("msgr_state",JSON.stringify({S:S,W:W,C:CALLS}))}catch(e){}}
 function loadState(){try{var s=JSON.parse(localStorage.getItem("msgr_state"));if(s){S=Object.assign(S,s.S);W=s.W||W;CALLS=s.C||CALLS}}catch(e){}}
-function saveChats(){try{localStorage.setItem("msgr_chats",JSON.stringify(chats))}catch(e){}}
-function loadChats(){try{var s=JSON.parse(localStorage.getItem("msgr_chats"));if(s&&s.length)chats=s}catch(e){}}
+function saveChats(){}
+function loadChats(){chats=[];try{localStorage.removeItem("msgr_chats")}catch(e){}}
 function applySettings(){
   var r=document.documentElement;
   if(S.theme==="system")r.removeAttribute("data-theme");else r.setAttribute("data-theme",S.theme);
@@ -405,7 +445,7 @@ function customSave(){saveState();applySettings();}
 function showPanel(k){
   var T={u:"Мой профиль",w:"MegaGramm Stars",z:"Кастомизация",g:"Создать группу",c:"Контакты",p:"Звонки",s:"Настройки",k:"Конфиденциальность",i:"Пригласить друзей",h:"Возможности"},b="",cs=contacts();
   if(k==="u")b='<div class="pc"><div class="av big" id="profilePreview" style="background:var(--acc)">'+(profile.avatar_url?'<img src="'+esc(profile.avatar_url)+'" alt="Аватар">':esc((profile.display_name||profile.nick).slice(0,2).toUpperCase()))+'</div></div><label for="displayName">Имя профиля</label><div class="fld"><input id="displayName" maxlength="48" value="'+esc(profile.display_name||profile.nick)+'" placeholder="Ваше имя"></div><label for="avatarFile">Аватар профиля</label><input id="avatarFile" type="file" accept="image/png,image/jpeg,image/webp"><div class="err" id="avatarErr">&nbsp;</div><label for="pu">Уникальный username</label><div class="fld at"><span class="pre">@</span><input id="pu" maxlength="20" value="'+esc(profile.nick)+'" autocapitalize="none" spellcheck="false"></div><div class="err" id="pue">&nbsp;</div><label>Телефон</label><div class="ro">'+esc(profile.phone)+'</div><button type="button" class="btn" data-a="saveu">Сохранить профиль</button>';
-  else if(k==="w")b='<div class="pc"><div class="bal" id="starBalance">⭐ …</div><div class="sub">MegaGramm Stars</div></div><p class="sub">Звёзды можно тратить на подарки другим людям.</p><div id="starHistory" class="sub">Загрузка баланса…</div>'+(MG_ONLINE&&MG_USER&&MG_USER.id==="48c33311-ae25-4124-a1cc-29cd5a96a571"?'<div class="dsep"></div><h3>Управление префиксами</h3><p class="sub">Найди пользователя по @username и назначь ему префикс. Изменения доступны только владельцу.</p><div class="fld"><input id="mgPrefixSearch" maxlength="24" placeholder="Username пользователя"></div><button type="button" class="btn" data-a="prefixsearch">Найти пользователя</button><div class="err" id="mgPrefixErr">&nbsp;</div><div id="mgPrefixResults"></div>':'');
+  else if(k==="w")b='<div class="pc"><div class="bal" id="starBalance">⭐ …</div><div class="sub">MegaGramm Stars</div></div><p class="sub">Звёзды выдаёт только владелец MegaGramm. Их можно тратить на подарки другим людям.</p><div id="starHistory" class="sub">Загрузка баланса…</div>';
   else if(k==="g")b='<label for="gn">Название группы</label><div class="fld"><input id="gn" maxlength="30" placeholder="Например, Друзья"></div><label>Участники</label>'+(cs.filter(function(c){return c.peer_id}).length?cs.filter(function(c){return c.peer_id}).map(function(c){return '<label class="mm"><input type="checkbox" class="mem" value="'+c.peer_id+'"><div class="av sm" style="background:'+c.c+'">'+esc(c.n[0])+'</div>'+esc(c.n)+'</label>'}).join(""):'<div class="sub">Сначала добавьте контакты</div>')+'<div class="err" id="ge">&nbsp;</div><button type="button" class="btn" data-a="mkg">Создать</button>';
   else if(k==="c")b='<label for="userSearch">Найти пользователя по @username</label><div class="fld"><input id="userSearch" maxlength="24" placeholder="Например, @alex"></div><button type="button" class="btn" data-a="searchusers">Найти</button><div class="err" id="userSearchErr">&nbsp;</div><div id="userResults"></div><div class="dsep"></div><b>Ваши чаты</b>'+cs.map(rowC).join("");
   else if(k==="p")b=(CALLS.length?CALLS.map(function(x){return '<div class="li"><span>'+esc(x[0])+'</span><span>'+x[3]+' · '+x[1]+(x[2]?' · '+x[2]:'')+'</span></div>'}).join(""):'<div class="sub" style="padding-top:12px">Звонков пока нет</div>')+'<label>Позвонить</label>'+cs.map(rowC).join("");
@@ -440,8 +480,6 @@ $("pbox").addEventListener("click",async function(e){
   if(b.dataset.x){closePanel();return}
   var a=b.dataset.a,v=b.dataset.v,id=MG_ONLINE?b.dataset.id:+b.dataset.id;
   if(a==="searchusers"){searchOnlineUsers();return}
-  if(a==="prefixsearch"){await mgAdminSearchPrefix();return}
-  if(a==="prefixsave"){await mgAdminSetPrefix(b.dataset.uid);return}
   if(a==="publicprofile"){await showPublicProfile(b.dataset.uid);return}
   if(a==="profilegift"){await showGiftPicker(b.dataset.uid);return}
   if(a==="giftstab"){await showPublicProfile(b.dataset.uid,"gift");return}
@@ -472,6 +510,7 @@ $("pbox").addEventListener("click",async function(e){
     if(made.error){pe("ge",mgErr(made.error));return}
     closePanel();await mgLoadChats();open(made.data);
   }else if(a==="addc"){
+    if(MG_ONLINE){pe("nce","В онлайн-версии открывайте реальные профили через поиск по @username.");return;}
     var n2=$("nc").value.trim();
     if(!n2){pe("nce","Введите имя или username");return}
     if(contacts().some(function(c){return c.n.toLowerCase()===n2.toLowerCase()})){pe("nce","Такой контакт уже есть");return}
@@ -553,7 +592,7 @@ $("goIn").addEventListener("click",function(){setMode("in");$("phone").focus()})
 $("tabs").addEventListener("click",function(e){var b=e.target.closest("button");if(b){setMode(b.dataset.m);$("phone").focus()}});
 $("outBtn").addEventListener("click",function(){$("out").click()});
 $("fab").addEventListener("click",function(){showPanel("c");var u=$("userSearch");if(u)u.focus()});
-loadState();loadChats();applySettings();
+loadState();try{localStorage.removeItem("msgr_chats")}catch(e){}applySettings();
 buildMenu();
 profile=loadProfile();
 if(profile&&!findPhone(profile.phone)){var al0=loadAcc();al0.push({phone:profile.phone,nick:profile.nick});saveAcc(al0)}
@@ -573,14 +612,14 @@ function mgErr(e){return (e&&e.message)||"Не удалось выполнить
 function mgSetProfile(u,pr){profile={id:u.id,phone:MG_PENDING_PHONE||(u.user_metadata&&u.user_metadata.fictional_phone)||(profile&&profile.id===u.id?profile.phone:"")||"",nick:(pr&&pr.username)||(u.user_metadata&&u.user_metadata.username)||"user",display_name:(pr&&pr.display_name)||(pr&&pr.username)||(u.user_metadata&&u.user_metadata.username)||"Пользователь",avatar_url:(pr&&pr.avatar_url)||null};saveProfile(profile);}
 async function mgInit(){
   if(!mgConfigured()||!window.supabase){
-    MG_ONLINE=false;profile=null;clearProfile();showProfile();
+    MG_ONLINE=false;profile=null;clearProfile();chats=[];showProfile();drawList();
     return;
   }
-  MG_CLIENT=window.supabase.createClient(MG_SUPABASE_URL,MG_SUPABASE_ANON_KEY);
+  MG_CLIENT=window.supabase.createClient(MG_SUPABASE_URL,MG_SUPABASE_ANON_KEY,{auth:{storageKey:"megagram-main-auth-v051",persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
   var res=await MG_CLIENT.auth.getSession();
   if(res.error){toast(mgErr(res.error));return;}
   if(res.data.session){await mgEnter(res.data.session.user);}
-  else {profile=null;showProfile();}
+  else {profile=null;chats=[];cur=null;showProfile();drawList();$("head").hidden=true;$("form").hidden=true;}
 }
 async function mgEnter(u){
   MG_USER=u;MG_ONLINE=true;
@@ -589,6 +628,7 @@ async function mgEnter(u){
   if(!q.data){var fallback=(u.user_metadata&&u.user_metadata.username)||("user"+u.id.slice(0,7));var ins=await MG_CLIENT.from("profiles").insert({id:u.id,username:fallback,display_name:fallback,phone:MG_PENDING_PHONE||((u.user_metadata&&u.user_metadata.fictional_phone)||"")}).select("id,username,display_name,avatar_url").single();if(ins.error){toast(mgErr(ins.error));return;}q=ins;}
   mgSetProfile(u,q.data);showProfile();
   await mgLoadChats();
+  try{var adm=await MG_CLIENT.rpc("mg_is_admin");if(!adm.error&&adm.data===true&&!MENU.some(function(x){return x&&x[0]==="admin";})){ICONS.admin='<path d="M12 2l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 16.3l-5.6 2.9 1.1-6.2L3 8.6l6.2-.9z"/>';MENU.push(["admin","MegaGramm Admin"]);buildMenu();}}catch(e){}
   mgSubscribe(null);
   MG_CLIENT.auth.onAuthStateChange(function(ev,session){if(ev==="SIGNED_OUT"){MG_ONLINE=false;MG_USER=null;profile=null;chats=[];showProfile();drawList();} });
 }
@@ -630,29 +670,6 @@ async function searchOnlineUsers(){
   var found=(q.data||[]).filter(function(x){return x.id!==MG_USER.id;});
   $("userResults").innerHTML=found.length?found.map(function(x){return '<div class="li"><span><b>'+esc(x.display_name||x.username)+'</b><br><small>@'+esc(x.username)+'</small></span><span><button class="btn" style="width:auto;margin:0;padding:7px 12px" data-a="publicprofile" data-uid="'+x.id+'">Профиль</button> <button class="btn" style="width:auto;margin:0;padding:7px 12px" data-a="openonline" data-uid="'+x.id+'">Написать</button></span></div>';}).join(""):'<div class="sub" style="padding:10px 0">Пользователь не найден</div>';
 }
-async function mgAdminSearchPrefix(){
-  if(!MG_ONLINE||!MG_USER||MG_USER.id!=="48c33311-ae25-4124-a1cc-29cd5a96a571"){toast("Недостаточно прав");return;}
-  var term=$("mgPrefixSearch").value.trim().replace(/^@/,"");pe("mgPrefixErr","");$("mgPrefixResults").innerHTML="";
-  if(!/^[A-Za-z][A-Za-z0-9_]{2,19}$/.test(term)){pe("mgPrefixErr","Введите username от 3 до 20 символов.");return;}
-  var q=await MG_CLIENT.from("profiles").select("id,username,display_name").ilike("username",term).limit(10);
-  if(q.error){pe("mgPrefixErr",mgErr(q.error));return;}
-  var users=q.data||[];
-  if(!users.length){$("mgPrefixResults").innerHTML='<div class="sub">Пользователь не найден.</div>';return;}
-  var prefixes=["Разработчик","Тестер","Младший разработчик","Старший разработчик","Тиктокер"];
-  var html=[];
-  for(var i=0;i<users.length;i++){
-    var u=users[i],pr=await MG_CLIENT.from("mg_profile_prefixes").select("prefix").eq("user_id",u.id).maybeSingle(),current=pr.data&&pr.data.prefix?pr.data.prefix:"";
-    html.push('<div class="li" style="display:block"><b>'+esc(u.display_name||u.username)+'</b><br><small>@'+esc(u.username)+'</small><label>Префикс</label><select id="mgPrefix_'+u.id+'" style="width:100%;padding:11px;border:0;border-radius:10px;background:var(--hover);color:var(--tx);font:inherit"><option value="">Без префикса</option>'+prefixes.map(function(x){return '<option value="'+esc(x)+'" '+(x===current?'selected':'')+'>'+esc(x)+'</option>';}).join("")+'</select><button type="button" class="btn" data-a="prefixsave" data-uid="'+u.id+'" data-prefix-target="mgPrefix_'+u.id+'">Сохранить префикс</button></div>');
-  }
-  $("mgPrefixResults").innerHTML=html.join("");
-}
-async function mgAdminSetPrefix(uid){
-  if(!MG_ONLINE||!MG_USER||MG_USER.id!=="48c33311-ae25-4124-a1cc-29cd5a96a571"){toast("Недостаточно прав");return;}
-  var el=$("mgPrefix_"+uid);if(!el)return;
-  var r=await MG_CLIENT.rpc("mg_admin_set_prefix",{p_user_id:uid,p_prefix:el.value});
-  if(r.error){toast(mgErr(r.error));return;}
-  toast(el.value?"Префикс назначен: "+el.value:"Префикс снят");
-}
 async function showPublicProfile(uid,tab){
   if(!MG_ONLINE){toast("Войди в онлайн-аккаунт, чтобы открыть профиль");return;}
   var [p,pr,g]=await Promise.all([
@@ -664,9 +681,9 @@ async function showPublicProfile(uid,tab){
   MG_VIEWING_PROFILE=uid;
   var u=p.data, prefix=pr.data&&pr.data.prefix?'<div class="sub" style="margin-top:5px;color:var(--acc);font-weight:700">◆ '+esc(pr.data.prefix)+'</div>':'';
   var avatar=u.avatar_url?'<img src="'+esc(u.avatar_url)+'" alt="Аватар">':esc((u.display_name||u.username).slice(0,2).toUpperCase());
-  var gifts=(g.data||[]).map(function(x){return '<div class="li"><span style="font-size:23px">'+esc(x.gift&&x.gift.emoji||'🎁')+'</span><span style="flex:1"><b>'+esc(x.gift&&x.gift.title||'Подарок')+'</b><br><small>'+new Date(x.created_at).toLocaleDateString()+'</small></span></div>';}).join("");
+  var gifts=(g.data||[]).map(function(x){return '<div class="gift-owned"><span class="gift-emoji">'+esc(x.gift&&x.gift.emoji||'🎁')+'</span><b>'+esc(x.gift&&x.gift.title||'Подарок')+'</b><small>'+new Date(x.created_at).toLocaleDateString()+'</small></div>';}).join("");
   var isGift=(tab||"gift")==="gift";
-  $("pbox").innerHTML='<div class="ph"><button type="button" class="ic" data-x="1">←</button><b>Профиль пользователя</b></div><div class="pb"><div class="pc"><div class="av big" style="margin:auto;background:var(--acc)">'+avatar+'</div><h2 style="text-align:center;margin:10px 0 2px">'+esc(u.display_name||u.username)+'</h2><div style="text-align:center;color:var(--mut)">@'+esc(u.username)+'</div>'+prefix+'</div><button type="button" class="btn" data-a="profilegift" data-uid="'+u.id+'">🎁 Подарить подарок</button><button type="button" class="btn" style="background:var(--hover);color:var(--tx)" data-a="openonline" data-uid="'+u.id+'">Написать</button><div class="dsep" style="margin-top:18px"></div><div style="display:flex;justify-content:center;border-bottom:1px solid var(--line);margin-bottom:12px"><button type="button" data-a="giftstab" data-uid="'+u.id+'" style="border-radius:0;background:'+(isGift?'var(--acc)':'transparent')+';color:'+(isGift?'white':'var(--tx)')+';flex:1">Gift 🎁</button></div><div>'+ (g.error?'<div class="sub">Не удалось загрузить подарки.</div>':(gifts||'<div class="sub" style="text-align:center;padding:20px">Подарков пока нет.</div>'))+'</div></div>';
+  $("pbox").innerHTML='<div class="ph"><button type="button" class="ic" data-x="1">←</button><b>Профиль пользователя</b></div><div class="pb"><div class="pc"><div class="av big" style="margin:auto;background:var(--acc)">'+avatar+'</div><h2 style="text-align:center;margin:10px 0 2px">'+esc(u.display_name||u.username)+'</h2><div style="text-align:center;color:var(--mut)">@'+esc(u.username)+'</div>'+prefix+'</div><button type="button" class="btn" data-a="profilegift" data-uid="'+u.id+'">🎁 Подарить подарок</button><button type="button" class="btn" style="background:var(--hover);color:var(--tx)" data-a="openonline" data-uid="'+u.id+'">Написать</button><div class="dsep" style="margin-top:18px"></div><div style="display:flex;justify-content:center;border-bottom:1px solid var(--line);margin-bottom:12px"><button type="button" data-a="giftstab" data-uid="'+u.id+'" style="border-radius:0;background:'+(isGift?'var(--acc)':'transparent')+';color:'+(isGift?'white':'var(--tx)')+';flex:1">Gift 🎁</button></div><div>'+ (g.error?'<div class="sub">Не удалось загрузить подарки.</div>':(gifts?'<div class="gift-collection">'+gifts+'</div>':'<div class="gift-empty">🎁<br><b>Коллекция пока пустая</b><br><small>Подарите пользователю первый подарок!</small></div>'))+'</div></div>';
   $("pnl").hidden=false;
 }
 var MG_VIEWING_PROFILE=null;
@@ -675,8 +692,10 @@ async function showGiftPicker(uid){
   var [cat,wallet]=await Promise.all([MG_CLIENT.from("mg_gift_catalog").select("id,title,emoji,price").eq("active",true).order("price"),MG_CLIENT.from("mg_star_wallets").select("balance").eq("user_id",MG_USER.id).maybeSingle()]);
   if(cat.error||wallet.error){toast(mgErr(cat.error||wallet.error));return;}
   var bal=wallet.data?wallet.data.balance:0;
-  var cards=(cat.data||[]).map(function(g){return '<button type="button" class="btn" style="margin:5px 0;text-align:left;background:var(--hover);color:var(--tx)" data-a="sendgift" data-uid="'+uid+'" data-gift="'+esc(g.id)+'">'+g.emoji+' '+esc(g.title)+' · '+g.price+' ⭐</button>';}).join("");
-  $("pbox").innerHTML='<div class="ph"><button type="button" class="ic" data-x="1">←</button><b>Подарки MegaGramm</b></div><div class="pb"><div class="pc"><div class="bal">'+bal+' ⭐</div><div class="sub">Ваш баланс звёзд</div></div><p class="sub">Выберите подарок. Звёзды выдаёт только администрация MegaGramm.</p>'+cards+'</div>';$("pnl").hidden=false;
+  var gifts=cat.data||[];
+  var sections=[{name:'Маленькие знаки внимания',min:0,max:49,tier:'common',label:'Обычный'},{name:'Красивые подарки',min:50,max:249,tier:'rare',label:'Редкий'},{name:'Редкие подарки',min:250,max:999,tier:'epic',label:'Эпик'},{name:'Эпические подарки',min:1000,max:1999,tier:'epic',label:'Эпик'},{name:'Легендарная коллекция',min:2000,max:Infinity,tier:'legendary',label:'Легенда'}];
+  var grouped=sections.map(function(sec){var part=gifts.filter(function(g){return Number(g.price)>=sec.min&&Number(g.price)<=sec.max;});if(!part.length)return '';var cards=part.map(function(g){return '<button type="button" class="gift-card '+sec.tier+'" data-a="sendgift" data-uid="'+uid+'" data-gift="'+esc(g.id)+'"><span class="gift-rarity">'+sec.label+'</span><span class="gift-emoji">'+esc(g.emoji)+'</span><span class="gift-name">'+esc(g.title)+'</span><span class="gift-price">'+Number(g.price).toLocaleString('ru-RU')+' ⭐</span></button>';}).join('');return '<div class="gift-section-title"><span>'+sec.name+'</span><small>'+part.length+' шт.</small></div><div class="gift-grid">'+cards+'</div>';}).join('');
+  $("pbox").innerHTML='<div class="ph"><button type="button" class="ic" data-x="1">←</button><b>Витрина подарков</b></div><div class="pb"><div class="gift-balance"><strong>'+Number(bal).toLocaleString('ru-RU')+' ⭐</strong><span>Ваш баланс звёзд</span></div><p class="sub">30 подарков от простых сюрпризов до легендарных. Каталог расположен по возрастанию цены.</p>'+grouped+'</div>';$("pnl").hidden=false;
 }
 async function startOnlineChat(uid){
   if(!uid||uid===MG_USER.id)return;
@@ -689,8 +708,25 @@ async function sendOnlineMessage(body){
   $("inp").value="";
   var q=await MG_CLIENT.from("messages").insert({conversation_id:c.id,sender_id:MG_USER.id,body:body}).select("id,body,sender_id,created_at").single();
   if(q.error){toast(mgErr(q.error));$("inp").value=body;return;}
-  c.m.push(["me",body,new Date(q.data.created_at).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})]);drawChat();drawList();
+  c.m.push(["me",body,new Date(q.data.created_at).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})]);await drawChat();drawList();
 }
+async function sendOnlineFile(file){
+  var c=chatById(cur);if(!c||!MG_ONLINE||!file)return;
+  if(file.size>50*1024*1024){toast("Файл слишком большой. Максимум 50 МБ.");return;}
+  var safeName=(file.name||"file").replace(/[^a-zA-Z0-9._() -]/g,"_").slice(0,100)||"file";
+  var path=c.id+"/"+MG_USER.id+"/"+Date.now()+"_"+Math.random().toString(36).slice(2)+"_"+safeName;
+  toast("Загружаю файл…");
+  var up=await MG_CLIENT.storage.from("mg-chat-files").upload(path,file,{contentType:file.type||"application/octet-stream",upsert:false});
+  if(up.error){toast("Не удалось загрузить: "+mgErr(up.error));return;}
+  var body="MGFILE:"+JSON.stringify({path:path,name:safeName,type:file.type||"application/octet-stream",size:file.size});
+  var q=await MG_CLIENT.from("messages").insert({conversation_id:c.id,sender_id:MG_USER.id,body:body}).select("id,body,sender_id,created_at").single();
+  if(q.error){await MG_CLIENT.storage.from("mg-chat-files").remove([path]);toast("Файл загружен, но сообщение не отправлено: "+mgErr(q.error));return;}
+  c.m.push(["me",body,new Date(q.data.created_at).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})]);
+  await drawChat();drawList();toast("Файл отправлен");
+}
+$("attachBtn").addEventListener("click",function(){if(!MG_ONLINE||!cur){toast("Сначала войдите и откройте чат");return;}$("fileInput").click();});
+$("fileInput").addEventListener("change",async function(){var f=this.files&&this.files[0];if(f)await sendOnlineFile(f);this.value="";});
+
 function mgSubscribe(id){
   if(MG_SUB){MG_CLIENT.removeChannel(MG_SUB);MG_SUB=null;}
   MG_SUB=MG_CLIENT.channel("mg-inbox-"+MG_USER.id).on("postgres_changes",{event:"INSERT",schema:"public",table:"messages"},async function(payload){
@@ -702,12 +738,32 @@ function mgSubscribe(id){
 }
 
 /* Replace list and chat rendering with server-backed conversations. */
+function mgParseAttachment(body){
+  if(typeof body!=="string"||body.indexOf("MGFILE:")!==0)return null;
+  try{return JSON.parse(body.slice(7))}catch(e){return null;}
+}
+function mgMessagePreview(body){var a=mgParseAttachment(body);if(!a)return String(body||"");if((a.type||"").indexOf("image/")===0)return "📷 Фото";if((a.type||"").indexOf("audio/")===0)return "🎵 Музыка или аудио";if((a.type||"").indexOf("video/")===0)return "🎬 Видео";return "📎 "+(a.name||"Файл");}
+async function mgRenderMessage(m){
+  var attachment=mgParseAttachment(m[1]),content="";
+  if(!attachment){content=esc(m[1]);}
+  else{
+    var signed={data:null};
+    try{signed=await MG_CLIENT.storage.from("mg-chat-files").createSignedUrl(attachment.path,3600);}catch(e){}
+    var url=signed.data&&signed.data.signedUrl?signed.data.signedUrl:"";
+    if(!url)content='<span class="mg-file">📎 '+esc(attachment.name||"Файл")+' <small>Файл недоступен</small></span>';
+    else if((attachment.type||"").indexOf("image/")===0)content='<a href="'+esc(url)+'" target="_blank" rel="noopener"><img class="mg-media" src="'+esc(url)+'" alt="'+esc(attachment.name||"Фото")+'"></a>';
+    else if((attachment.type||"").indexOf("audio/")===0)content='<div>🎵 '+esc(attachment.name||"Аудио")+'</div><audio controls preload="none" src="'+esc(url)+'"></audio>';
+    else if((attachment.type||"").indexOf("video/")===0)content='<video class="mg-media" controls preload="metadata" src="'+esc(url)+'"></video><div>'+esc(attachment.name||"Видео")+'</div>';
+    else content='<a class="mg-file" href="'+esc(url)+'" target="_blank" rel="noopener" download="'+esc(attachment.name||"file")+'">📎 '+esc(attachment.name||"Скачать файл")+' · '+(Math.max(1,Math.round((attachment.size||0)/1024)))+' КБ</a>';
+  }
+  return '<div class="b '+m[0]+'">'+content+'<small>'+esc(m[2])+(m[0]==="me"?" ✓✓":"")+'</small></div>';
+}
 drawList=function(){
   var f=$("q").value.toLowerCase(),h="";
-  chats.forEach(function(c){if(f&&c.n.toLowerCase().indexOf(f)<0)return;var l=c.m[c.m.length-1]||["th","Нет сообщений",""];h+='<div class="row'+(cur===c.id?" on":"")+'" data-id="'+c.id+'" tabindex="0"><div class="av" style="background:'+c.c+'">'+(c.avatar_url?'<img src="'+esc(c.avatar_url)+'" alt="">':esc(c.n[0]))+'</div><div class="mid"><div class="nm">'+esc(c.n)+(c.kind==="group"?' <small>группа</small>':'')+'</div><div class="sub">'+(l[0]==="me"?"Вы: ":"")+esc(l[1])+'</div></div><div class="meta"><div class="tm">'+l[2]+'</div>'+(c.u?'<span class="bd">'+c.u+'</span>':"")+'</div></div>';});
-  $("list").innerHTML=h||'<div class="sub" style="padding:20px;text-align:center">Пока нет чатов. Откройте меню → Контакты и найдите пользователя по @username.</div>';
+  chats.forEach(function(c){if(f&&c.n.toLowerCase().indexOf(f)<0)return;var l=c.m[c.m.length-1]||["th","Нет сообщений",""];h+='<div class="row'+(cur===c.id?" on":"")+'" data-id="'+c.id+'" tabindex="0"><div class="av" style="background:'+c.c+'">'+(c.avatar_url?'<img src="'+esc(c.avatar_url)+'" alt="">':esc(c.n[0]))+'</div><div class="mid"><div class="nm">'+esc(c.n)+(c.kind==="group"?' <small>группа</small>':'')+'</div><div class="sub">'+(l[0]==="me"?"Вы: ":"")+esc(mgMessagePreview(l[1]))+'</div></div><div class="meta"><div class="tm">'+l[2]+'</div>'+(c.u?'<span class="bd">'+c.u+'</span>':"")+'</div></div>';});
+  $("list").innerHTML=h||'<div class="sub" style="padding:20px;text-align:center">'+(MG_ONLINE?'Пока нет чатов. Откройте меню → Контакты и найдите пользователя по @username.':'Войдите в MegaGramm, чтобы увидеть свои чаты.')+'</div>';
 };
-drawChat=function(){var c=chatById(cur);if(!c)return;$("head").hidden=false;$("form").hidden=false;$("hav").innerHTML=c.avatar_url?'<img src="'+esc(c.avatar_url)+'" alt="">':esc(c.n[0]);$("hav").style.background=c.c;$("hnm").textContent=c.n;$("hst").textContent=c.kind==="group"?"групповой чат":"@"+(c.username||"");$("msgs").innerHTML=c.m.map(function(m){return '<div class="b '+m[0]+'">'+esc(m[1])+'<small>'+m[2]+(m[0]==="me"?" ✓✓":"")+'</small></div>';}).join("");var e=$("msgs");e.scrollTop=e.scrollHeight;};
+drawChat=async function(){var c=chatById(cur);if(!c)return;var chatId=cur;$("head").hidden=false;$("form").hidden=false;$("hav").innerHTML=c.avatar_url?'<img src="'+esc(c.avatar_url)+'" alt="">':esc(c.n[0]);$("hav").style.background=c.c;$("hnm").textContent=c.n;$("hst").textContent=c.kind==="group"?"групповой чат":"@"+(c.username||"");var html=await Promise.all(c.m.map(mgRenderMessage));if(cur!==chatId)return;$("msgs").innerHTML=html.join("");var e=$("msgs");e.scrollTop=e.scrollHeight;};
 open=function(id){cur=id;var c=chatById(id);if(!c)return;c.u=0;$("app").classList.add("chat");drawList();drawChat();mgSubscribe(id);$("inp").focus();};
 /* Fictional phone login: phone is a user-chosen ID, never verified by SMS.
    Supabase Auth uses an internal reserved .invalid address; the UI never asks for email. */
@@ -739,6 +795,32 @@ $("regForm").addEventListener("submit",async function(e){
 $("out").addEventListener("click",async function(e){if(MG_CLIENT&&MG_ONLINE){e.stopImmediatePropagation();await MG_CLIENT.auth.signOut();if(MG_SUB)MG_CLIENT.removeChannel(MG_SUB);MG_ONLINE=false;MG_USER=null;profile=null;chats=[];cur=null;showProfile();drawList();}} ,true);
 /* Remove demo accounts and sample conversations once a real session is authenticated. */
 mgInit().catch(function(e){toast(mgErr(e));});
+</script>
+
+
+<script>
+function mgAdminRandomPassword(){var c="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%_-",a=new Uint32Array(22);crypto.getRandomValues(a);return Array.from(a,x=>c[x%c.length]).join("")}
+function mgAdminRandomPhone(){var a=new Uint32Array(8);crypto.getRandomValues(a);return "+888"+Array.from(a,x=>x%10).join("")}
+async function showAdminMobile(tab){
+ if(!MG_ONLINE||!MG_CLIENT){toast("Войди в аккаунт владельца MegaGramm");return;}
+ var ck=await MG_CLIENT.rpc("mg_is_admin");if(ck.error||ck.data!==true){toast("Нет прав администратора");return;}
+ var tabs='<div class="seg" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px"><button class="btn" data-a="adm-tab" data-v="stars">⭐ Звёзды</button><button class="btn" data-a="adm-tab" data-v="numbers">📱 Номера +888</button><button class="btn" data-a="adm-tab" data-v="prefix">🏷️ Префиксы</button></div>';
+ var body='';
+ if(tab==="stars")body='<h3>Выдать звёзды</h3><label>Номер аккаунта пользователя</label><input id="admPhone" placeholder="+88812345678" inputmode="tel"><label>Количество звёзд</label><input id="admAmount" type="number" min="1" max="1000000" value="100"><button class="btn" data-a="adm-grant">Выдать ⭐</button><div class="sub" id="admMsg"></div>';
+ if(tab==="prefix")body='<h3>Префикс аккаунта</h3><label>Номер пользователя</label><input id="admPhone" placeholder="+88812345678" inputmode="tel"><label>Префикс</label><select id="admPrefix" style="width:100%;padding:12px;border-radius:10px"><option value="">Без префикса — снять</option><option>Разработчик</option><option>Тестер</option><option>Младший разработчик</option><option>Старший разработчик</option><option>Тиктокер</option></select><button class="btn" data-a="adm-prefix">Сохранить</button><div class="sub" id="admMsg"></div>';
+ if(tab==="numbers")body='<h3>Создать номер +888</h3><p class="sub">Пароль нового аккаунта показывается один раз. Сохрани его и передай пользователю.</p><button class="btn" data-a="adm-create888">Создать номер</button><div id="admCreated"></div><div class="sub" id="admMsg"></div>';
+ $("pbox").innerHTML='<div class="ph"><button class="ic" data-x="1">←</button><b>MegaGramm Admin</b></div><div class="pb">'+tabs+body+'</div>';$ ("pnl").hidden=false;
+}
+async function mgAdminFindPhone(){var phone=$("admPhone").value.trim().replace(/[\s()-]/g,"");if(!/^\+[1-9]\d{7,14}$/.test(phone))throw Error("Проверь номер в международном формате");var q=await MG_CLIENT.from("profiles").select("id,phone,username,display_name").eq("phone",phone).maybeSingle();if(q.error)throw q.error;if(!q.data)throw Error("Аккаунт с таким номером не найден");return q.data;}
+async function mgAdminHandle(a,b){var msg=$("admMsg");if(msg)msg.textContent="Выполняется…";try{
+ if(a==="adm-tab"){showAdminMobile($("pbox").querySelector('[data-v="'+event.target.dataset.v+'"]')?event.target.dataset.v:"stars");return;}
+ if(a==="adm-grant"){var u=await mgAdminFindPhone(),n=Number($("admAmount").value);if(!Number.isInteger(n)||n<1||n>1000000)throw Error("Количество должно быть от 1 до 1 000 000");var r=await MG_CLIENT.rpc("mg_admin_grant_stars",{p_user_id:u.id,p_amount:n,p_reason:"Начисление через MegaGramm Admin"});if(r.error)throw r.error;msg.textContent="Готово: +"+n+" ⭐ для "+u.phone;return;}
+ if(a==="adm-prefix"){var u2=await mgAdminFindPhone(),p=$("admPrefix").value;var r2=await MG_CLIENT.rpc("mg_admin_set_prefix",{p_user_id:u2.id,p_prefix:p});if(r2.error)throw r2.error;msg.textContent=p?"Префикс «"+p+"» назначен для "+u2.phone:"Префикс снят для "+u2.phone;return;}
+ if(a==="adm-create888"){var phone,exists;do{phone=mgAdminRandomPhone();exists=await MG_CLIENT.from("profiles").select("id").eq("phone",phone).maybeSingle();if(exists.error)throw exists.error;}while(exists.data);var password=mgAdminRandomPassword(),username="mg"+Array.from(crypto.getRandomValues(new Uint32Array(8)),x=>x%10).join(""),email=phone.replace(/\D/g,"")+"@login.megagram.invalid";var provision=supabase.createClient(MG_SUPABASE_URL,MG_SUPABASE_ANON_KEY,{auth:{storageKey:"mg-admin-provision-mobile",persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});var sign=await provision.auth.signUp({email:email,password:password,options:{data:{username:username,display_name:username,fictional_phone:phone}}});if(sign.error)throw sign.error;if(!sign.data.session||!sign.data.user)throw Error("Supabase требует отключить Confirm email для автоматического создания аккаунтов.");var save=await provision.from("profiles").upsert({id:sign.data.user.id,phone:phone,username:username,display_name:username},{onConflict:"id"});if(save.error)throw save.error;await provision.auth.signOut();$("admCreated").innerHTML='<div class="card" style="padding:14px;margin-top:12px"><b>Новый аккаунт создан</b><p>Номер: <b>'+esc(phone)+'</b></p><p>Пароль: <b>'+esc(password)+'</b></p><p class="sub">Скопируй пароль сейчас — приложение его не сохраняет.</p><button class="btn" data-a="adm-copy" data-v="'+esc(phone+"\n"+password)+'">Скопировать данные</button></div>';msg.textContent="Аккаунт создан.";return;}
+ if(a==="adm-copy"){await navigator.clipboard.writeText(b.dataset.v);msg.textContent="Данные скопированы";return;}
+ }catch(e){if(msg)msg.textContent=mgErr(e);else toast(mgErr(e));}}
+// Delegate admin controls through the existing profile panel.
+$("pbox").addEventListener("click",function(e){var b=e.target.closest('[data-a^="adm-"]');if(!b)return;var a=b.dataset.a;if(a==="adm-tab"){showAdminMobile(b.dataset.v);return;}mgAdminHandle(a,b);});
 </script>
 
 </body>
