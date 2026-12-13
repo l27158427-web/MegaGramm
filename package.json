@@ -11,7 +11,7 @@
   "main": "desktop/main.cjs",
   "scripts": {
     "desktop:start": "electron .",
-    "desktop:build:win": "electron-builder --win nsis --x64"
+    "desktop:build:win": "electron-builder --win nsis --x64 --publish never"
   },
   "devDependencies": {
     "electron": "45.7.0",
