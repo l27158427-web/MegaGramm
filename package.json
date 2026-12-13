@@ -1,47 +1,17 @@
 {
-  "name": "megagram-desktop",
-  "version": "1.0.0",
+  "name": "megagram-android",
+  "version": "0.3.0",
   "private": true,
-  "description": "MegaGramm desktop application",
-  "author": "MegaGramm",
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/l27158427-web/MegaGramm.git"
-  },
-  "main": "desktop/main.cjs",
+  "description": "MegaGramm V 0.3 Android app",
   "scripts": {
-    "desktop:start": "electron .",
-    "desktop:build:win": "electron-builder --win nsis --x64 --publish never"
+    "android:add": "cap add android",
+    "android:sync": "cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "7.6.11",
+    "@capacitor/core": "7.6.11"
   },
   "devDependencies": {
-    "electron": "45.7.0",
-    "electron-builder": "26.18.0"
-  },
-  "build": {
-    "appId": "com.megagramm.desktop",
-    "productName": "MegaGramm",
-    "directories": {
-      "output": "dist"
-    },
-    "files": [
-      "desktop/**/*",
-      "app/src/main/assets/index.html",
-      "package.json"
-    ],
-    "win": {
-      "target": [
-        {
-          "target": "nsis",
-          "arch": ["x64"]
-        }
-      ]
-    },
-    "nsis": {
-      "oneClick": false,
-      "perMachine": false,
-      "allowToChangeInstallationDirectory": true,
-      "createDesktopShortcut": true,
-      "createStartMenuShortcut": true
-    }
+    "@capacitor/cli": "7.6.11"
   }
 }

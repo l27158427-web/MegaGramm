@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">MegaGramm V 0.3</string>
+    <string name="title_activity_main">MegaGramm V 0.3</string>
+    <string name="package_name">com.megagram.app</string>
+    <string name="custom_url_scheme">com.megagram.app</string>
+</resources>

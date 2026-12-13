@@ -1,0 +1,6 @@
+{
+  "appId": "com.megagram.app",
+  "appName": "MegaGramm V 0.3",
+  "webDir": "www",
+  "bundledWebRuntime": false
+}
