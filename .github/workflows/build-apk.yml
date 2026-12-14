@@ -8,6 +8,18 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - flavor: user
+            task: User
+            artifact: MegaGramm-debug-apk
+            output: app-user-debug.apk
+          - flavor: admin
+            task: Admin
+            artifact: MegaGramm-Admin-debug-apk
+            output: app-admin-debug.apk
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -26,10 +38,10 @@ jobs:
           packages: platform-tools
       - name: Install Android SDK packages
         run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
-      - name: Build debug APK
-        run: gradle --no-daemon assembleDebug
-      - name: Upload APK
+      - name: Build ${{ matrix.flavor }} debug APK
+        run: gradle --no-daemon assemble${{ matrix.task }}Debug
+      - name: Upload ${{ matrix.flavor }} APK
         uses: actions/upload-artifact@v4
         with:
-          name: MegaGramm-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: ${{ matrix.artifact }}
+          path: app/build/outputs/apk/${{ matrix.flavor }}/debug/${{ matrix.output }}

@@ -6,6 +6,7 @@ plugins {
 android {
     namespace = "com.megagramm.app"
     compileSdk = 35
+    flavorDimensions += "edition"
 
     defaultConfig {
         applicationId = "com.megagramm.app"
@@ -13,6 +14,19 @@ android {
         targetSdk = 35
         versionCode = 2
         versionName = "0.4.1"
+    }
+
+    productFlavors {
+        create("user") {
+            dimension = "edition"
+            applicationId = "com.megagramm.app"
+            resValue("string", "app_name", "MegaGramm")
+        }
+        create("admin") {
+            dimension = "edition"
+            applicationId = "com.megagramm.admin"
+            resValue("string", "app_name", "MegaGramm Admin")
+        }
     }
 
     compileOptions {
