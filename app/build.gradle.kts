@@ -26,8 +26,8 @@ android {
             dimension = "edition"
             applicationId = "com.megagramm.admin"
             resValue("string", "app_name", "MegaGramm Admin")
-            versionCode = 5
-            versionName = "1.2"
+            versionCode = 6
+            versionName = "1.3"
         }
     }
 
