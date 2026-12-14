@@ -31,8 +31,8 @@ Windows-версия использует HTML из `app/src/main/assets/index.h
 2. Распакуй архив проекта и загрузи в репозиторий **все файлы и папки**, включая `.github`.
 3. Открой вкладку **Actions** репозитория.
 4. Выбери workflow **Build MegaGramm APK** и нажми **Run workflow**. Если workflow не появился, сначала сделай commit в ветку `main`.
-5. После завершения сборки открой запуск workflow и скачай artifact **MegaGramm-debug-apk**.
-6. Распакуй скачанный ZIP — внутри будет `app-debug.apk`. Перешли APK на Android и установи. Если Android спросит, разреши установку приложений из этого источника.
+5. После завершения сборки открой запуск workflow и скачай artifact **MegaGramm-Admin-debug-apk** для панели администратора или **MegaGramm-debug-apk** для обычного приложения.
+6. Распакуй скачанный ZIP — APK находится внутри (`app-admin-debug.apk` для панели администратора). Перешли APK на Android и установи. Если Android спросит, разреши установку приложений из этого источника.
 
 ## Сборка через Android Studio
 
