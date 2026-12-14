@@ -2,9 +2,9 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="megagram-version" content="0.5.4">
-<meta name="description" content="MegaGramm 0.5.4 — обновление с сохранением существующей сессии и переписок Supabase.">
-<title>MegaGramm V 0.5.4</title>
+<meta name="megagram-version" content="0.5.5">
+<meta name="description" content="MegaGramm 0.5.5 — уведомления о сообщениях с сохранением существующей сессии и переписок Supabase.">
+<title>MegaGramm V 0.5.5</title>
 <meta name="claude:search" content="MegaGramm — мессенджер в стиле Telegram: список чатов слева, переписка справа, отправка сообщений, поиск по чатам и автоответы собеседников. Приветственный экран, регистрация и вход в аккаунт по номеру (с паролем, если он включён) телефона любой страны или анонимному номеру +888 и по нику при первом входе, боковое меню профиля как в Telegram с рабочими разделами: профиль, кошёлёк, группы, контакты, звонки, настройки, приглашение друзей, выход из аккаунта. Светлая и тёмная тема, работает на телефоне и компьютере.">
 <meta name="application-name" content="MegaGramm"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
@@ -41,6 +41,7 @@ body{background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,-apple-system,
 .av img{width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block}.av{overflow:hidden;flex:none;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:600;font-size:18px}
 .mid{flex:1;min-width:0}
 .nm{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prefixTag{display:inline-block;margin-left:5px;color:var(--acc);font-size:11px;font-weight:700;vertical-align:middle;white-space:nowrap}
 .sub{color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
 .meta{text-align:right;font-size:12px}
 .tm{color:var(--mut)}
@@ -309,16 +310,16 @@ function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){retur
 function drawList(){
   var f=$("q").value.toLowerCase(),h="";
   chats.forEach(function(c){
-    if(f&&c.n.toLowerCase().indexOf(f)<0)return;
+    if(f&&c.n.toLowerCase().indexOf(f)<0&&!(c.prefix||"").toLowerCase().includes(f))return;
     var l=c.m[c.m.length-1];
-    h+='<div class="row'+(cur===c.id?" on":"")+'" data-id="'+c.id+'" tabindex="0"><div class="av" style="background:'+c.c+'">'+c.n[0]+'</div><div class="mid"><div class="nm">'+esc(c.n)+'</div><div class="sub">'+(l[0]==="me"?"Вы: ":"")+esc(l[1])+'</div></div><div class="meta"><div class="tm">'+l[2]+'</div>'+(c.u?'<span class="bd">'+c.u+'</span>':"")+'</div></div>';
+    h+='<div class="row'+(cur===c.id?" on":"")+'" data-id="'+c.id+'" tabindex="0"><div class="av" style="background:'+c.c+'">'+esc(c.n[0]||"?")+'</div><div class="mid"><div class="nm">'+esc(c.n)+(c.prefix?' <span class="prefixTag">◆ '+esc(c.prefix)+'</span>':"")+'</div><div class="sub">'+(l[0]==="me"?"Вы: ":"")+esc(l[1])+'</div></div><div class="meta"><div class="tm">'+l[2]+'</div>'+(c.u?'<span class="bd">'+c.u+'</span>':"")+'</div></div>';
   });
   $("list").innerHTML=h||'<div class="sub" style="padding:20px;text-align:center">Войдите в MegaGramm, чтобы увидеть свои настоящие чаты.</div>';
 }
 function drawChat(){
   var c=chats.filter(function(x){return x.id===cur})[0];if(!c)return;
   $("head").hidden=false;$("form").hidden=false;
-  $("hav").textContent=c.n[0];$("hav").style.background=c.c;$("hnm").textContent=c.n;$("hnm").style.cursor=c.peer_id?"pointer":"default";$("hav").style.cursor=c.peer_id?"pointer":"default";$("hst").textContent=c.g?"участников: "+(c.g.length+1):"в сети";
+  $("hav").textContent=(c.n||"?")[0];$("hav").style.background=c.c;$("hnm").innerHTML=esc(c.n)+(c.prefix?' <span class="prefixTag">◆ '+esc(c.prefix)+'</span>':"");$("hnm").style.cursor=c.peer_id?"pointer":"default";$("hav").style.cursor=c.peer_id?"pointer":"default";$("hst").textContent=c.g?"участников: "+(c.g.length+1):"в сети";
   $("msgs").innerHTML=c.m.map(function(m){return '<div class="b '+m[0]+'">'+esc(m[1])+'<small>'+m[2]+(m[0]==="me"?" ✓✓":"")+'</small></div>'}).join("");
   var e=$("msgs");e.scrollTop=e.scrollHeight;
 }
@@ -632,6 +633,9 @@ async function mgLoadChats(){
   var peerIds=(rows.data||[]).filter(function(r){return r.user_id!==MG_USER.id;}).map(function(r){return r.user_id;});
   var profs=peerIds.length?await MG_CLIENT.from("profiles").select("id,username,display_name,avatar_url").in("id",peerIds):{data:[],error:null};
   if(profs.error){toast(mgErr(profs.error));return;}
+  var prefRows=peerIds.length?await MG_CLIENT.from("mg_profile_prefixes").select("user_id,prefix").in("user_id",peerIds):{data:[],error:null};
+  if(prefRows.error){toast("Не удалось загрузить префиксы: "+mgErr(prefRows.error));return;}
+  var prefixMap={};(prefRows.data||[]).forEach(function(x){prefixMap[x.user_id]=x.prefix;});
   var pmap={};(profs.data||[]).forEach(function(p){pmap[p.id]=p;});
   var cmap={};(convs.data||[]).forEach(function(c){cmap[c.id]=c;});
   var memberMap={};(rows.data||[]).forEach(function(r){(memberMap[r.conversation_id]||(memberMap[r.conversation_id]=[])).push(r.user_id);});
@@ -640,7 +644,7 @@ async function mgLoadChats(){
     var cv=cmap[ids[i]], peers=(memberMap[ids[i]]||[]).filter(function(id){return id!==MG_USER.id;});
     if(!cv||!peers.length)continue;
     var first=pmap[peers[0]]||{};var isGroup=cv.kind==="group";
-    var c={id:ids[i],n:isGroup?(cv.title||"Группа"):(first.display_name||first.username||"Пользователь"),username:first.username||"",avatar_url:isGroup?null:first.avatar_url||null,c:COL[Math.abs(String(ids[i]).charCodeAt(0))%COL.length],k:1,m:[],u:0,peer_id:isGroup?null:peers[0],kind:cv.kind||"dm",member_ids:peers};
+    var c={id:ids[i],n:isGroup?(cv.title||"Группа"):(first.display_name||first.username||"Пользователь"),username:first.username||"",prefix:isGroup?"":(prefixMap[peers[0]]||""),avatar_url:isGroup?null:first.avatar_url||null,c:COL[Math.abs(String(ids[i]).charCodeAt(0))%COL.length],k:1,m:[],u:0,peer_id:isGroup?null:peers[0],kind:cv.kind||"dm",member_ids:peers};
     var last=await MG_CLIENT.from("messages").select("id,body,sender_id,created_at").eq("conversation_id",ids[i]).order("created_at",{ascending:true}).limit(100);
     if(last.error){toast(mgErr(last.error));continue;}
     c.m=(last.data||[]).map(function(m){return [m.sender_id===MG_USER.id?"me":"th",m.body,new Date(m.created_at).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})];});
@@ -714,11 +718,38 @@ async function sendOnlineFile(file){
 $("attachBtn").addEventListener("click",function(){if(!MG_ONLINE||!cur){toast("Сначала войдите и откройте чат");return;}$("fileInput").click();});
 $("fileInput").addEventListener("change",async function(){var f=this.files&&this.files[0];if(f)await sendOnlineFile(f);this.value="";});
 
+/* MegaGramm notifications: browser/system notification while the app's realtime
+   connection is alive. Android WebView support depends on the native wrapper. */
+var MG_NOTIFY_PERMISSION_REQUESTED=false;
+function mgEnsureNotificationPermission(){
+  if(MG_NOTIFY_PERMISSION_REQUESTED)return;
+  MG_NOTIFY_PERMISSION_REQUESTED=true;
+  try{
+    if("Notification" in window && Notification.permission==="default"){
+      Notification.requestPermission().then(function(){}).catch(function(){});
+    }
+  }catch(e){}
+}
+function mgNotifyIncoming(m,c){
+  try{
+    if(!m || m.sender_id===MG_USER.id)return;
+    var chatName=(c&&c.n)||"Новое сообщение";
+    var body=mgMessagePreview(m.body||"");
+    if(!body)body="Вам пришло новое сообщение";
+    // Do not show a system alert for the chat currently being read.
+    if(document.visibilityState!=="hidden" && cur===m.conversation_id)return;
+    if("Notification" in window && Notification.permission==="granted"){
+      var note=new Notification("MegaGramm · "+chatName,{body:body,tag:"mg-"+m.conversation_id,renotify:true});
+      note.onclick=function(){try{window.focus();if(c)open(c.id);note.close();}catch(e){}};
+    }
+  }catch(e){}
+}
 function mgSubscribe(id){
   if(MG_SUB){MG_CLIENT.removeChannel(MG_SUB);MG_SUB=null;}
   MG_SUB=MG_CLIENT.channel("mg-inbox-"+MG_USER.id).on("postgres_changes",{event:"INSERT",schema:"public",table:"messages"},async function(payload){
     var m=payload.new;if(m.sender_id===MG_USER.id)return;
     var c=chatById(m.conversation_id);
+    mgNotifyIncoming(m,c);
     if(c){c.m.push(["th",m.body,new Date(m.created_at).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})]);if(cur===m.conversation_id)drawChat();else c.u++;drawList();}
     else {await mgLoadChats();}
   }).on("postgres_changes",{event:"INSERT",schema:"public",table:"conversation_members",filter:"user_id=eq."+MG_USER.id},async function(){await mgLoadChats();}).subscribe();
@@ -747,11 +778,11 @@ async function mgRenderMessage(m){
 }
 drawList=function(){
   var f=$("q").value.toLowerCase(),h="";
-  chats.forEach(function(c){if(f&&c.n.toLowerCase().indexOf(f)<0)return;var l=c.m[c.m.length-1]||["th","Нет сообщений",""];h+='<div class="row'+(cur===c.id?" on":"")+'" data-id="'+c.id+'" tabindex="0"><div class="av" style="background:'+c.c+'">'+(c.avatar_url?'<img src="'+esc(c.avatar_url)+'" alt="">':esc(c.n[0]))+'</div><div class="mid"><div class="nm">'+esc(c.n)+(c.kind==="group"?' <small>группа</small>':'')+'</div><div class="sub">'+(l[0]==="me"?"Вы: ":"")+esc(mgMessagePreview(l[1]))+'</div></div><div class="meta"><div class="tm">'+l[2]+'</div>'+(c.u?'<span class="bd">'+c.u+'</span>':"")+'</div></div>';});
+  chats.forEach(function(c){if(f&&c.n.toLowerCase().indexOf(f)<0&&!(c.prefix||"").toLowerCase().includes(f))return;var l=c.m[c.m.length-1]||["th","Нет сообщений",""];h+='<div class="row'+(cur===c.id?" on":"")+'" data-id="'+c.id+'" tabindex="0"><div class="av" style="background:'+c.c+'">'+(c.avatar_url?'<img src="'+esc(c.avatar_url)+'" alt="">':esc((c.n||"?")[0]))+'</div><div class="mid"><div class="nm">'+esc(c.n)+(c.prefix?' <span class="prefixTag">◆ '+esc(c.prefix)+'</span>':"")+(c.kind==="group"?' <small>группа</small>':'')+'</div><div class="sub">'+(l[0]==="me"?"Вы: ":"")+esc(mgMessagePreview(l[1]))+'</div></div><div class="meta"><div class="tm">'+l[2]+'</div>'+(c.u?'<span class="bd">'+c.u+'</span>':"")+'</div></div>';});
   $("list").innerHTML=h||'<div class="sub" style="padding:20px;text-align:center">'+(MG_ONLINE?'Пока нет чатов. Откройте меню → Контакты и найдите пользователя по @username.':'Войдите в MegaGramm, чтобы увидеть свои чаты.')+'</div>';
 };
-drawChat=async function(){var c=chatById(cur);if(!c)return;var chatId=cur;$("head").hidden=false;$("form").hidden=false;$("hav").innerHTML=c.avatar_url?'<img src="'+esc(c.avatar_url)+'" alt="">':esc(c.n[0]);$("hav").style.background=c.c;$("hnm").textContent=c.n;$("hst").textContent=c.kind==="group"?"групповой чат":"@"+(c.username||"");var html=await Promise.all(c.m.map(mgRenderMessage));if(cur!==chatId)return;$("msgs").innerHTML=html.join("");var e=$("msgs");e.scrollTop=e.scrollHeight;};
-open=function(id){cur=id;var c=chatById(id);if(!c)return;c.u=0;$("app").classList.add("chat");drawList();drawChat();mgSubscribe(id);$("inp").focus();};
+drawChat=async function(){var c=chatById(cur);if(!c)return;var chatId=cur;$("head").hidden=false;$("form").hidden=false;$("hav").innerHTML=c.avatar_url?'<img src="'+esc(c.avatar_url)+'" alt="">':esc(c.n[0]);$("hav").style.background=c.c;$("hnm").innerHTML=esc(c.n)+(c.prefix?' <span class="prefixTag">◆ '+esc(c.prefix)+'</span>':"");$("hst").textContent=c.kind==="group"?"групповой чат":"@"+(c.username||"");var html=await Promise.all(c.m.map(mgRenderMessage));if(cur!==chatId)return;$("msgs").innerHTML=html.join("");var e=$("msgs");e.scrollTop=e.scrollHeight;};
+open=function(id){mgEnsureNotificationPermission();cur=id;var c=chatById(id);if(!c)return;c.u=0;$("app").classList.add("chat");drawList();drawChat();mgSubscribe(id);$("inp").focus();};
 /* Fictional phone login: phone is a user-chosen ID, never verified by SMS.
    Supabase Auth uses an internal reserved .invalid address; the UI never asks for email. */
 function mgLoginEmail(phone){return phone.replace(/\D/g,"")+"@login.megagram.invalid";}

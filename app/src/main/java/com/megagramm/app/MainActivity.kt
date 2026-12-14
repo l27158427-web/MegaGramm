@@ -2,6 +2,13 @@ package com.megagramm.app
 
 import android.annotation.SuppressLint
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.content.Context
+import androidx.core.app.ActivityCompat
+import androidx.core.content.ContextCompat
 import android.webkit.CookieManager
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
@@ -12,6 +19,7 @@ import android.os.Bundle
 
 class MainActivity : Activity() {
     private lateinit var webView: WebView
+    private val notificationPermissionRequest = 1001
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -26,8 +34,11 @@ class MainActivity : Activity() {
         webView.settings.javaScriptCanOpenWindowsAutomatically = false
         webView.settings.setSupportMultipleWindows(false)
         CookieManager.getInstance().setAcceptCookie(true)
+        createNotificationChannel()
+        requestNotificationPermission()
 
         webView.webChromeClient = WebChromeClient()
+        webView.addJavascriptInterface(NotificationBridge(this), "MegaGrammNotifications")
         webView.webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                 val uri = request.url
@@ -38,9 +49,52 @@ class MainActivity : Activity() {
                     true
                 }
             }
+            override fun onPageFinished(view: WebView, url: String) {
+                view.evaluateJavascript(
+                    """
+                    if (!('Notification' in window)) {
+                      window.Notification = function(title, options) {
+                        if (window.MegaGrammNotifications) {
+                          window.MegaGrammNotifications.notify(title || 'MegaGramm', (options && options.body) || '');
+                        }
+                      };
+                      window.Notification.permission = 'granted';
+                      window.Notification.requestPermission = function(callback) {
+                        if (callback) callback('granted');
+                        return Promise.resolve('granted');
+                      };
+                    }
+                    """.trimIndent(),
+                    null
+                )
+            }
         }
         webView.loadUrl("file:///android_asset/index.html")
 
+    }
+
+    private fun createNotificationChannel() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val channel = NotificationChannel(
+                "megagramm_messages",
+                "MegaGramm messages",
+                NotificationManager.IMPORTANCE_HIGH
+            )
+            val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            manager.createNotificationChannel(channel)
+        }
+    }
+
+    private fun requestNotificationPermission() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(this, android.Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) {
+            ActivityCompat.requestPermissions(
+                this,
+                arrayOf(android.Manifest.permission.POST_NOTIFICATIONS),
+                notificationPermissionRequest
+            )
+        }
     }
 
     @Deprecated("Deprecated in Android")

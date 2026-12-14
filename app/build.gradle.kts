@@ -12,8 +12,8 @@ android {
         applicationId = "com.megagramm.app"
         minSdk = 23
         targetSdk = 35
-        versionCode = 4
-        versionName = "0.5.4"
+        versionCode = 5
+        versionName = "0.5.5"
     }
 
     productFlavors {
@@ -40,3 +40,7 @@ android {
         jvmTarget = "17"
     }
 }
+
+    dependencies {
+        implementation("androidx.core:core-ktx:1.13.1")
+    }
