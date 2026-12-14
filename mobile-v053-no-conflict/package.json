@@ -1,0 +1,17 @@
+{
+  "name": "megagram-android",
+  "version": "0.5.3",
+  "private": true,
+  "description": "MegaGramm 0.5.3 Android app - separate package to avoid signature/package conflict",
+  "scripts": {
+    "android:add": "cap add android",
+    "android:sync": "cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "7.6.11",
+    "@capacitor/core": "7.6.11"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "7.6.11"
+  }
+}
