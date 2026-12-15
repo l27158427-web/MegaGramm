@@ -14,7 +14,7 @@ jobs:
         include:
           - flavor: user
             task: User
-            artifact: MegaGramm-debug-apk
+            artifact: MegaGramm-1.0.0-APK
             output: app-user-debug.apk
           - flavor: admin
             task: Admin
@@ -45,3 +45,4 @@ jobs:
         with:
           name: ${{ matrix.artifact }}
           path: app/build/outputs/apk/${{ matrix.flavor }}/debug/${{ matrix.output }}
+          if-no-files-found: error

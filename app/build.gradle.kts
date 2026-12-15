@@ -12,8 +12,8 @@ android {
         applicationId = "com.megagramm.app"
         minSdk = 23
         targetSdk = 35
-        versionCode = 5
-        versionName = "0.5.5"
+        versionCode = 100
+        versionName = "1.0.0"
     }
 
     productFlavors {
