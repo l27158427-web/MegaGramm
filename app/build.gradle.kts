@@ -12,7 +12,7 @@ android {
         applicationId = "com.megagramm.app"
         minSdk = 23
         targetSdk = 35
-        versionCode = 100
+        versionCode = 101
         versionName = "1.0.0"
     }
 

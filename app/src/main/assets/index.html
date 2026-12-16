@@ -50,6 +50,8 @@ body{background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,-apple-system,
 .main{flex:1;display:flex;flex-direction:column;min-width:0;background:var(--chat)}
 .head{display:flex;gap:12px;align-items:center;padding:8px 14px;background:var(--bg);border-bottom:1px solid var(--line)}
 .head .av{width:40px;height:40px;font-size:16px}
+.head-peer{flex:1;min-width:0}
+.call-head{flex:none;color:var(--acc);font-size:20px}
 .back{display:none}
 .msgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:4px}
 .b{max-width:min(75%,460px);padding:7px 11px 5px;border-radius:14px;background:var(--in);word-wrap:break-word;overflow-wrap:anywhere}
@@ -171,9 +173,15 @@ body{background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,-apple-system,
 
 
 .attach{flex:none;width:40px;height:40px;border:0;border-radius:50%;background:var(--hover);color:var(--acc);font-size:27px;line-height:1;cursor:pointer}
+.media-action{font-size:19px}
+.media-action.recording{background:#e5484d;color:#fff;animation:mgPulse 1s infinite}
+@keyframes mgPulse{50%{opacity:.55}}
 .b .mg-media{display:block;max-width:min(100%,360px);max-height:320px;border-radius:12px;margin:4px 0;object-fit:contain}
 .b audio{display:block;max-width:100%;width:260px;margin:5px 0}
 .b video{display:block;max-width:100%;max-height:320px;border-radius:12px;margin:4px 0}
+.b .mg-video-note{width:190px;height:190px;max-width:70vw;max-height:70vw;aspect-ratio:1;border-radius:50%;object-fit:cover;background:#111}
+.b .mg-video-note-wrap{width:190px;height:190px;max-width:70vw;max-height:70vw;overflow:hidden;border-radius:50%;margin:4px 0;background:#111}
+.b .mg-video-note-wrap video{width:100%;height:100%;max-width:none;max-height:none;object-fit:cover;border-radius:50%;margin:0}
 .b .mg-file{display:inline-flex;align-items:center;gap:8px;padding:9px 11px;border-radius:10px;background:rgba(0,0,0,.08);color:inherit;text-decoration:none;overflow-wrap:anywhere}
 .b .mg-file:hover{text-decoration:underline}
 
@@ -193,11 +201,14 @@ body{background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,-apple-system,
     <div class="head" id="head" hidden>
       <button class="ic back" id="back" aria-label="Назад к чатам">←</button>
       <div class="av" id="hav"></div>
-      <div><div class="nm" id="hnm"></div><div class="sub" id="hst">в сети</div></div>
+      <div class="head-peer"><div class="nm" id="hnm"></div><div class="sub" id="hst">в сети</div></div>
+      <button class="ic call-head" id="callHead" type="button" aria-label="Позвонить" title="Позвонить">📞</button>
     </div>
     <div class="msgs" id="msgs"><div class="empty">Выберите, кому написать</div></div>
     <form class="send" id="form" hidden onsubmit="return false">
       <button class="attach" id="attachBtn" type="button" aria-label="Прикрепить фото или файл" title="Фото, видео, музыка или файл">＋</button>
+      <button class="attach media-action" id="voiceBtn" type="button" aria-label="Записать голосовое сообщение" title="Записать голосовое">🎙</button>
+      <button class="attach media-action" id="videoNoteBtn" type="button" aria-label="Записать видеокружок" title="Записать видеокружок">◉</button>
       <input id="fileInput" type="file" accept="image/*,video/*,audio/*,.pdf,.txt,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.zip,.rar,.7z" hidden>
       <input id="inp" placeholder="Написать сообщение…" autocomplete="off" aria-label="Сообщение">
       <button class="go" id="go" aria-label="Отправить">➤</button>
@@ -345,6 +356,12 @@ $("inp").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDef
 $("q").addEventListener("input",drawList);
 $("back").addEventListener("click",function(){$("app").classList.remove("chat");cur=null;drawList()});
 $("hnm").addEventListener("click",function(){var c=chatById(cur);if(c&&c.peer_id)showPublicProfile(c.peer_id)});$("hav").addEventListener("click",function(){var c=chatById(cur);if(c&&c.peer_id)showPublicProfile(c.peer_id)});
+$("callHead").addEventListener("click",function(){
+  var c=chatById(cur);
+  if(!c){toast("Сначала откройте чат");return;}
+  if(!MG_ONLINE||!c.peer_id){toast("Звонки доступны только в личном онлайн-чате");return;}
+  startCall(c.id);
+});
 $("theme").addEventListener("click",function(){
   var order=["system","light","dark","aero"],i=order.indexOf(S.theme);
   S.theme=order[(i+1)%order.length];applySettings();saveState();
@@ -450,8 +467,8 @@ function showPanel(k){
 }
 function startCall(id){
   var c=chatById(id);callC=c;callSec=0;callOn=false;
-  $("pbox").innerHTML='<div class="ph"><button type="button" class="ic" data-x="1" aria-label="Назад">←</button><b>Звонок</b></div><div class="pb pc"><div class="av big" style="background:'+c.c+'">'+esc(c.n[0])+'</div><div class="bal" style="font-size:22px">'+esc(c.n)+'</div><div class="sub" id="cst">Вызываем…</div><button type="button" class="btn" data-a="endcall" style="background:#e5484d;max-width:200px">Завершить</button></div>';
-  callT=setTimeout(function(){callOn=true;$("cst").textContent="Соединено · 00:00";callI=setInterval(function(){callSec++;$("cst").textContent="Соединено · "+fmtT(callSec)},1000)},2000);
+  $("pbox").innerHTML='<div class="ph"><button type="button" class="ic" data-x="1" aria-label="Назад">←</button><b>Звонок · демо</b></div><div class="pb pc"><div class="av big" style="background:'+c.c+'">'+esc(c.n[0])+'</div><div class="bal" style="font-size:22px">'+esc(c.n)+'</div><div class="sub" id="cst">Вызываем…</div><button type="button" class="btn" data-a="endcall" style="background:#e5484d;max-width:200px">Завершить</button></div>';
+  callT=setTimeout(function(){callOn=true;$("cst").textContent="Демо-соединение · 00:00";callI=setInterval(function(){callSec++;$("cst").textContent="Демо-соединение · "+fmtT(callSec)},1000)},2000);
 }
 function endCall(){
   if(!callC)return;
@@ -702,7 +719,7 @@ async function sendOnlineMessage(body){
   if(q.error){toast(mgErr(q.error));$("inp").value=body;return;}
   c.m.push(["me",body,new Date(q.data.created_at).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})]);await drawChat();drawList();
 }
-async function sendOnlineFile(file){
+async function sendOnlineFile(file,kind){
   var c=chatById(cur);if(!c||!MG_ONLINE||!file)return;
   if(file.size>50*1024*1024){toast("Файл слишком большой. Максимум 50 МБ.");return;}
   var safeName=(file.name||"file").replace(/[^a-zA-Z0-9._() -]/g,"_").slice(0,100)||"file";
@@ -710,7 +727,7 @@ async function sendOnlineFile(file){
   toast("Загружаю файл…");
   var up=await MG_CLIENT.storage.from("mg-chat-files").upload(path,file,{contentType:file.type||"application/octet-stream",upsert:false});
   if(up.error){toast("Не удалось загрузить: "+mgErr(up.error));return;}
-  var body="MGFILE:"+JSON.stringify({path:path,name:safeName,type:file.type||"application/octet-stream",size:file.size});
+  var body="MGFILE:"+JSON.stringify({path:path,name:safeName,type:file.type||"application/octet-stream",size:file.size,kind:kind||""});
   var q=await MG_CLIENT.from("messages").insert({conversation_id:c.id,sender_id:MG_USER.id,body:body}).select("id,body,sender_id,created_at").single();
   if(q.error){await MG_CLIENT.storage.from("mg-chat-files").remove([path]);toast("Файл загружен, но сообщение не отправлено: "+mgErr(q.error));return;}
   c.m.push(["me",body,new Date(q.data.created_at).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})]);
@@ -718,6 +735,68 @@ async function sendOnlineFile(file){
 }
 $("attachBtn").addEventListener("click",function(){if(!MG_ONLINE||!cur){toast("Сначала войдите и откройте чат");return;}$("fileInput").click();});
 $("fileInput").addEventListener("change",async function(){var f=this.files&&this.files[0];if(f)await sendOnlineFile(f);this.value="";});
+
+/* Voice messages and round video notes use MediaRecorder and the existing
+   mg-chat-files bucket. Microphone/camera access requires HTTPS and WebView permission. */
+var MG_RECORDER=null,MG_STREAM=null,MG_RECORD_KIND="",MG_RECORD_CHUNKS=[];
+function mgRecorderMime(kind){
+  var choices=kind==="video"
+    ?["video/webm;codecs=vp8,opus","video/webm","video/mp4"]
+    :["audio/webm;codecs=opus","audio/webm","audio/mp4"];
+  for(var i=0;i<choices.length;i++){
+    try{if(window.MediaRecorder&&MediaRecorder.isTypeSupported(choices[i]))return choices[i];}catch(e){}
+  }
+  return "";
+}
+async function mgStartRecording(kind){
+  if(!MG_ONLINE||!cur){toast("Сначала войдите и откройте чат");return;}
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder){
+    toast("Запись недоступна в этом браузере или WebView");return;
+  }
+  try{
+    MG_STREAM=await navigator.mediaDevices.getUserMedia(kind==="video"
+      ?{audio:true,video:{facingMode:"user",width:{ideal:480},height:{ideal:480}}}
+      :{audio:true});
+    var mime=mgRecorderMime(kind);
+    MG_RECORDER=new MediaRecorder(MG_STREAM,mime?{mimeType:mime}:undefined);
+    MG_RECORD_KIND=kind;MG_RECORD_CHUNKS=[];
+    MG_RECORDER.ondataavailable=function(e){if(e.data&&e.data.size)MG_RECORD_CHUNKS.push(e.data);};
+    MG_RECORDER.onerror=function(){toast("Ошибка записи");mgStopRecording(false);};
+    MG_RECORDER.onstop=async function(){
+      var type=MG_RECORDER&&MG_RECORDER.mimeType|| (kind==="video"?"video/webm":"audio/webm");
+      var blob=new Blob(MG_RECORD_CHUNKS,{type:type});
+      var ext=type.indexOf("mp4")>=0?"mp4":"webm";
+      var name=(kind==="video"?"videocircle-":"voice-")+Date.now()+"."+ext;
+      var file=new File([blob],name,{type:type});
+      if(blob.size)await sendOnlineFile(file,kind==="video"?"video-note":"voice");
+      MG_RECORD_CHUNKS=[];
+    };
+    MG_RECORDER.start(250);
+    var btn=$(kind==="video"?"videoNoteBtn":"voiceBtn");
+    btn.classList.add("recording");
+    btn.textContent="■";
+    btn.title="Остановить и отправить";
+    toast(kind==="video"?"Идёт запись видеокружка. Нажмите ■ для отправки.":"Идёт запись голосового. Нажмите ■ для отправки.");
+  }catch(e){
+    toast("Не удалось включить микрофон или камеру. Проверьте разрешения приложения.");
+    mgReleaseMedia();
+  }
+}
+function mgReleaseMedia(){
+  if(MG_STREAM){MG_STREAM.getTracks().forEach(function(t){try{t.stop();}catch(e){}});MG_STREAM=null;}
+  ["voiceBtn","videoNoteBtn"].forEach(function(id){
+    var b=$(id);if(b){b.classList.remove("recording");b.textContent=id==="voiceBtn"?"🎙":"◉";b.title=id==="voiceBtn"?"Записать голосовое":"Записать видеокружок";}
+  });
+}
+function mgStopRecording(save){
+  if(!MG_RECORDER)return;
+  var r=MG_RECORDER;MG_RECORDER=null;
+  if(!save){try{r.onstop=null;r.stop();}catch(e){}MG_RECORD_CHUNKS=[];}
+  else{try{if(r.state!=="inactive")r.stop();}catch(e){}}
+  mgReleaseMedia();
+}
+$("voiceBtn").addEventListener("click",function(){if(MG_RECORDER){if(MG_RECORD_KIND==="audio")mgStopRecording(true);else toast("Сначала завершите запись видеокружка");}else mgStartRecording("audio");});
+$("videoNoteBtn").addEventListener("click",function(){if(MG_RECORDER){if(MG_RECORD_KIND==="video")mgStopRecording(true);else toast("Сначала завершите запись голосового");}else mgStartRecording("video");});
 
 /* MegaGramm notifications: browser/system notification while the app's realtime
    connection is alive. Android WebView support depends on the native wrapper. */
@@ -772,6 +851,7 @@ async function mgRenderMessage(m){
     if(!url)content='<span class="mg-file">📎 '+esc(attachment.name||"Файл")+' <small>Файл недоступен</small></span>';
     else if((attachment.type||"").indexOf("image/")===0)content='<a href="'+esc(url)+'" target="_blank" rel="noopener"><img class="mg-media" src="'+esc(url)+'" alt="'+esc(attachment.name||"Фото")+'"></a>';
     else if((attachment.type||"").indexOf("audio/")===0)content='<div>🎵 '+esc(attachment.name||"Аудио")+'</div><audio controls preload="none" src="'+esc(url)+'"></audio>';
+    else if((attachment.type||"").indexOf("video/")===0&&attachment.kind==="video-note")content='<div class="mg-video-note-wrap"><video class="mg-video-note" controls playsinline preload="metadata" src="'+esc(url)+'"></video></div>';
     else if((attachment.type||"").indexOf("video/")===0)content='<video class="mg-media" controls preload="metadata" src="'+esc(url)+'"></video><div>'+esc(attachment.name||"Видео")+'</div>';
     else content='<a class="mg-file" href="'+esc(url)+'" target="_blank" rel="noopener" download="'+esc(attachment.name||"file")+'">📎 '+esc(attachment.name||"Скачать файл")+' · '+(Math.max(1,Math.round((attachment.size||0)/1024)))+' КБ</a>';
   }

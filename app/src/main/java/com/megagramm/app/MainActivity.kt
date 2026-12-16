@@ -11,6 +11,7 @@ import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import android.webkit.CookieManager
 import android.webkit.WebChromeClient
+import android.webkit.PermissionRequest
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -20,6 +21,8 @@ import android.os.Bundle
 class MainActivity : Activity() {
     private lateinit var webView: WebView
     private val notificationPermissionRequest = 1001
+    private val mediaPermissionRequest = 1002
+    private var pendingWebPermissionRequest: PermissionRequest? = null
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -37,7 +40,32 @@ class MainActivity : Activity() {
         createNotificationChannel()
         requestNotificationPermission()
 
-        webView.webChromeClient = WebChromeClient()
+        webView.webChromeClient = object : WebChromeClient() {
+            override fun onPermissionRequest(request: PermissionRequest) {
+                runOnUiThread {
+                    val permissions = mutableListOf<String>()
+                    if (request.resources.contains(PermissionRequest.RESOURCE_AUDIO_CAPTURE)) {
+                        permissions.add(android.Manifest.permission.RECORD_AUDIO)
+                    }
+                    if (request.resources.contains(PermissionRequest.RESOURCE_VIDEO_CAPTURE)) {
+                        permissions.add(android.Manifest.permission.CAMERA)
+                    }
+                    if (permissions.isEmpty() || permissions.size != request.resources.size) {
+                        request.deny()
+                        return@runOnUiThread
+                    }
+                    val missing = permissions.filter {
+                        ContextCompat.checkSelfPermission(this@MainActivity, it) != PackageManager.PERMISSION_GRANTED
+                    }
+                    if (missing.isEmpty()) {
+                        request.grant(request.resources)
+                    } else {
+                        pendingWebPermissionRequest = request
+                        ActivityCompat.requestPermissions(this@MainActivity, missing.toTypedArray(), mediaPermissionRequest)
+                    }
+                }
+            }
+        }
         webView.addJavascriptInterface(NotificationBridge(this), "MegaGrammNotifications")
         webView.webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
@@ -94,6 +122,28 @@ class MainActivity : Activity() {
                 arrayOf(android.Manifest.permission.POST_NOTIFICATIONS),
                 notificationPermissionRequest
             )
+        }
+
+        override fun onRequestPermissionsResult(
+            requestCode: Int,
+            permissions: Array<out String>,
+            grantResults: IntArray
+        ) {
+            super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+            if (requestCode != mediaPermissionRequest) return
+
+            val request = pendingWebPermissionRequest ?: return
+            pendingWebPermissionRequest = null
+            val granted = request.resources.all { resource ->
+                when (resource) {
+                    PermissionRequest.RESOURCE_AUDIO_CAPTURE ->
+                        ContextCompat.checkSelfPermission(this, android.Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
+                    PermissionRequest.RESOURCE_VIDEO_CAPTURE ->
+                        ContextCompat.checkSelfPermission(this, android.Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
+                    else -> false
+                }
+            }
+            if (granted) request.grant(request.resources) else request.deny()
         }
     }
 
