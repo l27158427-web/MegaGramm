@@ -123,28 +123,28 @@ class MainActivity : Activity() {
                 notificationPermissionRequest
             )
         }
+    }
 
-        override fun onRequestPermissionsResult(
-            requestCode: Int,
-            permissions: Array<out String>,
-            grantResults: IntArray
-        ) {
-            super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-            if (requestCode != mediaPermissionRequest) return
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode != mediaPermissionRequest) return
 
-            val request = pendingWebPermissionRequest ?: return
-            pendingWebPermissionRequest = null
-            val granted = request.resources.all { resource ->
-                when (resource) {
-                    PermissionRequest.RESOURCE_AUDIO_CAPTURE ->
-                        ContextCompat.checkSelfPermission(this, android.Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
-                    PermissionRequest.RESOURCE_VIDEO_CAPTURE ->
-                        ContextCompat.checkSelfPermission(this, android.Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
-                    else -> false
-                }
+        val request = pendingWebPermissionRequest ?: return
+        pendingWebPermissionRequest = null
+        val granted = request.resources.all { resource ->
+            when (resource) {
+                PermissionRequest.RESOURCE_AUDIO_CAPTURE ->
+                    ContextCompat.checkSelfPermission(this, android.Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
+                PermissionRequest.RESOURCE_VIDEO_CAPTURE ->
+                    ContextCompat.checkSelfPermission(this, android.Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
+                else -> false
             }
-            if (granted) request.grant(request.resources) else request.deny()
         }
+        if (granted) request.grant(request.resources) else request.deny()
     }
 
     @Deprecated("Deprecated in Android")
